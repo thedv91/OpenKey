@@ -606,6 +606,10 @@ extern "C" {
         //or after certain user input, and tells us through these two pseudo event types.
         //Without re-enabling here, OpenKey silently stops converting until it is relaunched.
         if (type == kCGEventTapDisabledByTimeout || type == kCGEventTapDisabledByUserInput) {
+            //keys and modifiers pressed while the tap was off never reached the engine,
+            //so continuing the old word would delete the wrong characters
+            RequestNewSession();
+            _lastFlag = 0;
             OpenKeyReEnableEventTap();
             return event;
         }
