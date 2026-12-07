@@ -1,7 +1,5 @@
 # OpenKey Change Log
 
-##### OpenKey for Linux: (in development)
-
 ##### Version 1.2 RC5: (26/08/2019)
 
 - Sửa lỗi không gõ được chữ "quởn".
