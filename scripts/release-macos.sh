@@ -72,3 +72,4 @@ cp LICENSE build/dmg/LICENSE.txt
 hdiutil create -quiet -volname "OpenKey $version" -srcfolder build/dmg -format UDZO "$dmg"
 
 shasum -a 256 "$dmg"
+echo "After publishing the release, put this version and checksum in Casks/openkey.rb."
