@@ -320,8 +320,18 @@ extern bool convertToolDontAlertWhenCompleted;
 }
 
 -(void)setRunOnStartup:(BOOL)val {
-    CFStringRef appId = (__bridge CFStringRef)@"com.tuyenmai.OpenKeyHelper";
-    SMLoginItemSetEnabled(appId, val);
+    SMAppService* loginItem = [SMAppService mainAppService];
+    SMAppServiceStatus status = loginItem.status;
+    NSError* error = nil;
+    
+    //SMAppServiceStatusRequiresApproval means the user turned the item off in System Settings, registering again cannot override that
+    if (val && status != SMAppServiceStatusEnabled && status != SMAppServiceStatusRequiresApproval) {
+        if (![loginItem registerAndReturnError:&error])
+            NSLog(@"Failed to register login item: %@", error);
+    } else if (!val && status == SMAppServiceStatusEnabled) {
+        if (![loginItem unregisterAndReturnError:&error])
+            NSLog(@"Failed to unregister login item: %@", error);
+    }
 }
 
 -(void)setGrayIcon:(BOOL)val {
