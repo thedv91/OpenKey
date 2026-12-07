@@ -108,7 +108,7 @@ Tải bản OpenKeyNext mới nhất từ [đây](https://github.com/thedv91/Ope
 Hoặc cài bằng Homebrew:
 ```bash
 brew tap thedv91/openkey https://github.com/thedv91/OpenKey
-brew install --cask thedv91/openkey/openkey
+brew install --cask thedv91/openkey/openkeynext
 ```
 
 ## Note - Lưu ý:

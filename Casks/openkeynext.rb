@@ -1,9 +1,9 @@
-cask "openkey" do
-  version "2.1.0"
-  sha256 "43bf18d67b9175e2f67408383cb9a7f1e6f2d20c06390c3a3e2a39d8291c9e8e"
+cask "openkeynext" do
+  version "1.0.0"
+  sha256 "f9ec303ee231116074772cbb2b19a9d18d6d827db7abf35727e9c3085cc093ef"
 
-  url "https://github.com/thedv91/OpenKey/releases/download/#{version}/OpenKey#{version}.dmg"
-  name "OpenKey"
+  url "https://github.com/thedv91/OpenKey/releases/download/#{version}/OpenKeyNext#{version}.dmg"
+  name "OpenKeyNext"
   desc "Vietnamese input method"
   homepage "https://github.com/thedv91/OpenKey"
 
@@ -14,7 +14,7 @@ cask "openkey" do
 
   depends_on macos: :ventura
 
-  app "OpenKey.app"
+  app "OpenKeyNext.app"
 
   uninstall quit: "io.github.thedv91.openkey"
 
