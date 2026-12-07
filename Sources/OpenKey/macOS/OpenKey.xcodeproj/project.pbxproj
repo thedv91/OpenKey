@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -16,7 +16,6 @@
 		232EDA6121F1B33F0085D362 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 232EDA5F21F1B33F0085D362 /* Main.storyboard */; };
 		232EDA6421F1B33F0085D362 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 232EDA6321F1B33F0085D362 /* main.m */; };
 		233C4A6E231F923D00DD7052 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 233C4A6D231F923D00DD7052 /* AppKit.framework */; };
-		233C4A70231F937900DD7052 /* ConvertTool.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 233C4A6F231F937900DD7052 /* ConvertTool.cpp */; };
 		234F70AC21FB50BD00D2F2CA /* StatusHighlightedEng.png in Resources */ = {isa = PBXBuildFile; fileRef = 234F70A821FB50BC00D2F2CA /* StatusHighlightedEng.png */; };
 		234F70AD21FB50BD00D2F2CA /* StatusEng@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 234F70A921FB50BC00D2F2CA /* StatusEng@2x.png */; };
 		234F70AE21FB50BD00D2F2CA /* StatusHighlightedEng@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 234F70AA21FB50BC00D2F2CA /* StatusHighlightedEng@2x.png */; };
@@ -33,12 +32,7 @@
 		238AF96922042E2500AEFA17 /* ThumbUp@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 238AF96822042E2500AEFA17 /* ThumbUp@2x.png */; };
 		238AF97122042EC600AEFA17 /* Icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 238AF97022042EC600AEFA17 /* Icon.icns */; };
 		23963B5022040C720097189E /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23963B4F22040C720097189E /* ServiceManagement.framework */; };
-		23E2E49D2314FD3A006CCC3E /* Macro.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E4952314FD3A006CCC3E /* Macro.cpp */; };
-		23E2E49E2314FD3A006CCC3E /* SmartSwitchKey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */; };
-		23E2E49F2314FD3A006CCC3E /* Engine.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E49A2314FD3A006CCC3E /* Engine.cpp */; };
-		23E2E4A02314FD3A006CCC3E /* Vietnamese.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */; };
 		23F512852336386200397988 /* MJAccessibilityUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 23F512832336386200397988 /* MJAccessibilityUtils.m */; };
-		A534F32629D8B78100296F25 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23874B0F220160A500000BC8 /* Carbon.framework */; };
 		5A1F00003000000000000080 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000010 /* AppInfo.swift */; };
 		5A1F00003000000000000081 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000011 /* AppSettings.swift */; };
 		5A1F00003000000000000082 /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000012 /* HotKey.swift */; };
@@ -51,10 +45,10 @@
 		5A1F0000300000000000008A /* MacroTable.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F0000300000000000001A /* MacroTable.mm */; };
 		5A1F000030000000000000C0 /* AppRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000040 /* AppRulesView.swift */; };
 		5A1F000030000000000000C1 /* OriginalOpenKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000041 /* OriginalOpenKey.swift */; };
-		5A1F000030000000000000C2 /* EnglishWords.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000042 /* EnglishWords.cpp */; };
 		5A1F000030000000000000C4 /* EnglishWords.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000044 /* EnglishWords.txt */; };
 		5A1F000030000000000000C5 /* VietnameseSyllables.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000045 /* VietnameseSyllables.txt */; };
 		5A1F000030000000000000C6 /* WordLists-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000046 /* WordLists-LICENSE.txt */; };
+		A534F32629D8B78100296F25 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23874B0F220160A500000BC8 /* Carbon.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -84,8 +78,6 @@
 		232EDA6521F1B33F0085D362 /* ModernKey.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ModernKey.entitlements; sourceTree = "<group>"; };
 		23310EA12314F31400226CA5 /* Icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Icon.icns; sourceTree = "<group>"; };
 		233C4A6D231F923D00DD7052 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
-		233C4A6F231F937900DD7052 /* ConvertTool.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConvertTool.cpp; sourceTree = "<group>"; };
-		233C4A71231F938800DD7052 /* ConvertTool.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ConvertTool.h; sourceTree = "<group>"; };
 		233D800222F7D1F000E02DC6 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
 		2344220522F42F70009E47D4 /* OpenKey.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenKey.entitlements; sourceTree = "<group>"; };
 		234F70A821FB50BC00D2F2CA /* StatusHighlightedEng.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = StatusHighlightedEng.png; sourceTree = "<group>"; };
@@ -100,9 +92,6 @@
 		237559BC2204156000FB8CB9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		237559BD2204156000FB8CB9 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		237559BF2204156000FB8CB9 /* OpenKeyHelper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenKeyHelper.entitlements; sourceTree = "<group>"; };
-		237724A3232BA3B800E92BDF /* linux.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = linux.h; sourceTree = "<group>"; };
-		237724A4232BA3B800E92BDF /* win32.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = win32.h; sourceTree = "<group>"; };
-		237724A5232BA3B800E92BDF /* mac.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = mac.h; sourceTree = "<group>"; };
 		2383405B2320F8170020F857 /* StartConvert@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "StartConvert@2x.png"; sourceTree = "<group>"; };
 		238519F221F1B8E200E79A41 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		238519F921F1BF4400E79A41 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
@@ -124,15 +113,7 @@
 		2397059C23143267002DDEA7 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		2397059E23143267002DDEA7 /* OpenKeyUpdate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenKeyUpdate.entitlements; sourceTree = "<group>"; };
 		23A984BE220ED07E000914A2 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
-		23E2E4942314FD3A006CCC3E /* Engine.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Engine.h; sourceTree = "<group>"; };
-		23E2E4952314FD3A006CCC3E /* Macro.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Macro.cpp; sourceTree = "<group>"; };
-		23E2E4962314FD3A006CCC3E /* DataType.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DataType.h; sourceTree = "<group>"; };
-		23E2E4972314FD3A006CCC3E /* Macro.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Macro.h; sourceTree = "<group>"; };
-		23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SmartSwitchKey.cpp; sourceTree = "<group>"; };
-		23E2E4992314FD3A006CCC3E /* Vietnamese.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Vietnamese.h; sourceTree = "<group>"; };
-		23E2E49A2314FD3A006CCC3E /* Engine.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Engine.cpp; sourceTree = "<group>"; };
-		23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Vietnamese.cpp; sourceTree = "<group>"; };
-		23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartSwitchKey.h; sourceTree = "<group>"; };
+		23E2E4942314FD3A006CCC3E /* Engine.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Engine.h; path = include/Engine.h; sourceTree = "<group>"; };
 		23F512832336386200397988 /* MJAccessibilityUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MJAccessibilityUtils.m; sourceTree = "<group>"; };
 		23F512842336386200397988 /* MJAccessibilityUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MJAccessibilityUtils.h; sourceTree = "<group>"; };
 		5A1F00003000000000000010 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
@@ -150,10 +131,8 @@
 		5A1F0000300000000000001C /* OpenKey-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "OpenKey-Bridging-Header.h"; sourceTree = "<group>"; };
 		5A1F00003000000000000040 /* AppRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRulesView.swift; sourceTree = "<group>"; };
 		5A1F00003000000000000041 /* OriginalOpenKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalOpenKey.swift; sourceTree = "<group>"; };
-		5A1F00003000000000000042 /* EnglishWords.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EnglishWords.cpp; sourceTree = "<group>"; };
-		5A1F00003000000000000043 /* EnglishWords.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EnglishWords.h; sourceTree = "<group>"; };
-		5A1F00003000000000000044 /* EnglishWords.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "EnglishWords.txt"; path = "WordLists/EnglishWords.txt"; sourceTree = "<group>"; };
-		5A1F00003000000000000045 /* VietnameseSyllables.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "VietnameseSyllables.txt"; path = "WordLists/VietnameseSyllables.txt"; sourceTree = "<group>"; };
+		5A1F00003000000000000044 /* EnglishWords.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EnglishWords.txt; path = WordLists/EnglishWords.txt; sourceTree = "<group>"; };
+		5A1F00003000000000000045 /* VietnameseSyllables.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = VietnameseSyllables.txt; path = WordLists/VietnameseSyllables.txt; sourceTree = "<group>"; };
 		5A1F00003000000000000046 /* WordLists-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "WordLists-LICENSE.txt"; path = "WordLists/WordLists-LICENSE.txt"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -285,16 +264,6 @@
 			path = OpenKeyHelper;
 			sourceTree = "<group>";
 		};
-		237724A2232BA3B800E92BDF /* platforms */ = {
-			isa = PBXGroup;
-			children = (
-				237724A3232BA3B800E92BDF /* linux.h */,
-				237724A4232BA3B800E92BDF /* win32.h */,
-				237724A5232BA3B800E92BDF /* mac.h */,
-			);
-			path = platforms;
-			sourceTree = "<group>";
-		};
 		238519F121F1B8E200E79A41 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -328,20 +297,7 @@
 		23E2E4932314FD3A006CCC3E /* engine */ = {
 			isa = PBXGroup;
 			children = (
-				237724A2232BA3B800E92BDF /* platforms */,
-				23E2E4962314FD3A006CCC3E /* DataType.h */,
-				23E2E4972314FD3A006CCC3E /* Macro.h */,
-				23E2E4952314FD3A006CCC3E /* Macro.cpp */,
-				5A1F00003000000000000042 /* EnglishWords.cpp */,
-				5A1F00003000000000000043 /* EnglishWords.h */,
-				23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */,
-				23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */,
-				23E2E4992314FD3A006CCC3E /* Vietnamese.h */,
-				23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */,
 				23E2E4942314FD3A006CCC3E /* Engine.h */,
-				23E2E49A2314FD3A006CCC3E /* Engine.cpp */,
-				233C4A6F231F937900DD7052 /* ConvertTool.cpp */,
-				233C4A71231F938800DD7052 /* ConvertTool.h */,
 			);
 			name = engine;
 			path = ../engine;
@@ -354,6 +310,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 232EDA6821F1B33F0085D362 /* Build configuration list for PBXNativeTarget "OpenKey" */;
 			buildPhases = (
+				5A1F000030000000000000D0 /* Build the typing engine */,
 				232EDA5021F1B33E0085D362 /* Sources */,
 				232EDA5121F1B33E0085D362 /* Frameworks */,
 				232EDA5221F1B33E0085D362 /* Resources */,
@@ -433,16 +390,36 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		5A1F000030000000000000D0 /* Build the typing engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build the typing engine";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/libopenkey_engine.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec \"$SRCROOT/../../../scripts/build-engine.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		232EDA5021F1B33E0085D362 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				23E2E49F2314FD3A006CCC3E /* Engine.cpp in Sources */,
-				23E2E49E2314FD3A006CCC3E /* SmartSwitchKey.cpp in Sources */,
 				23F512852336386200397988 /* MJAccessibilityUtils.m in Sources */,
 				2389467D21FDDB920030A13B /* OpenKeyManager.m in Sources */,
-				23E2E4A02314FD3A006CCC3E /* Vietnamese.cpp in Sources */,
 				232EDA6421F1B33F0085D362 /* main.m in Sources */,
 				5A1F00003000000000000080 /* AppInfo.swift in Sources */,
 				5A1F00003000000000000081 /* AppSettings.swift in Sources */,
@@ -453,13 +430,10 @@
 				5A1F00003000000000000086 /* MacroView.swift in Sources */,
 				5A1F000030000000000000C0 /* AppRulesView.swift in Sources */,
 				5A1F000030000000000000C1 /* OriginalOpenKey.swift in Sources */,
-				5A1F000030000000000000C2 /* EnglishWords.cpp in Sources */,
 				5A1F00003000000000000087 /* ConvertToolView.swift in Sources */,
 				5A1F00003000000000000088 /* AboutView.swift in Sources */,
 				5A1F0000300000000000008A /* MacroTable.mm in Sources */,
 				2371AAEF22FA85B200CA1B57 /* OpenKey.mm in Sources */,
-				23E2E49D2314FD3A006CCC3E /* Macro.cpp in Sources */,
-				233C4A70231F937900DD7052 /* ConvertTool.cpp in Sources */,
 				232EDA5921F1B33E0085D362 /* AppDelegate.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -615,7 +589,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 51;
-				DEVELOPMENT_TEAM = 8S7348QV8Q;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 78WKZP5LT4;
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = ModernKey/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -625,7 +600,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 2.1.0;
 				OTHER_LDFLAGS = (
-					"-lc++\n-lc++",
+					"-lc++",
+					"-lopenkey_engine",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.thedv91.openkey;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -644,7 +620,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 51;
-				DEVELOPMENT_TEAM = 8S7348QV8Q;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 78WKZP5LT4;
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = ModernKey/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -654,13 +631,14 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 2.1.0;
 				OTHER_LDFLAGS = (
-					"-lc++\n-lc++",
+					"-lc++",
+					"-lopenkey_engine",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.thedv91.openkey;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_OBJC_BRIDGING_HEADER = "ModernKey/OpenKey-Bridging-Header.h";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OBJC_BRIDGING_HEADER = "ModernKey/OpenKey-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

@@ -9,11 +9,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-//Swift cannot import the engine's C++ headers, so this repeats the declarations the UI needs.
+//The part of the engine the UI needs, with the settings only the app has.
 //OpenKey.mm includes it together with Engine.h, so a type that drifts apart fails the build.
 
 //see document in Engine.h
 extern int vInputType;
+extern int vFreeMark;
 extern int vCodeTable;
 extern int vCheckSpelling;
 extern int vUseModernOrthography;
@@ -42,7 +43,7 @@ extern int vShowIconOnDock;
 extern int vPerformLayoutCompat;
 extern int vFixChromiumBrowser;
 
-//see ConvertTool.h
+//convert tool. The first and the last are the app's own, defined in AppDelegate.m
 extern bool convertToolDontAlertWhenCompleted;
 extern bool convertToolToAllCaps;
 extern bool convertToolToAllNonCaps;

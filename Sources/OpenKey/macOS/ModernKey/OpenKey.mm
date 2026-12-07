@@ -10,8 +10,11 @@
 #import <Foundation/Foundation.h>
 #import "Engine.h"
 #import "EngineBridge.h"
-#import "EnglishWords.h"
 #import "AppDelegate.h"
+#include <string>
+#include <vector>
+
+using namespace std;
 
 #define FRONT_APP [[NSWorkspace sharedWorkspace] frontmostApplication].bundleIdentifier
 #define OTHER_CONTROL_KEY (_flag & kCGEventFlagMaskCommand) || (_flag & kCGEventFlagMaskControl) || \
@@ -44,11 +47,11 @@ NSDictionary *keyStringToKeyCodeMap = @{
 //stands for {clipboard} at the end of an expanded macro; a private use character, so no text contains it by accident
 static const Uint16 CLIPBOARD_MARK = 0xF8FE;
 
-static string expandMacroContent(const string& content) {
-    if (content.find('{') == string::npos)
+static const char* expandMacroContent(const char* content) {
+    if (strchr(content, '{') == NULL)
         return content;
     
-    NSString* expanded = [NSString stringWithUTF8String:content.c_str()];
+    NSString* expanded = [NSString stringWithUTF8String:content];
     if (expanded == nil)
         return content;
     NSDateFormatter* formatter = [[NSDateFormatter alloc] init];
@@ -59,7 +62,9 @@ static string expandMacroContent(const string& content) {
     expanded = [expanded stringByReplacingOccurrencesOfString:@"{time}" withString:[formatter stringFromDate:[NSDate date]]];
     if ([expanded hasSuffix:@"{clipboard}"])
         expanded = [[expanded substringToIndex:expanded.length - @"{clipboard}".length] stringByAppendingString:[NSString stringWithCharacters:&CLIPBOARD_MARK length:1]];
-    return expanded.UTF8String;
+    static string result; //the engine copies the text before it calls again
+    result = expanded.UTF8String;
+    return result.c_str();
 }
 
 extern "C" {
@@ -99,7 +104,6 @@ extern "C" {
     bool _hasJustUsedHotKey = false;
 
     int _languageTemp = 0; //use for smart switch key
-    vector<Byte> savedSmartSwitchKeyData; ////use for smart switch key
     
     NSString* _frontMostApp = @"UnknownApp";
     
@@ -212,7 +216,7 @@ extern "C" {
     
     void RequestNewSession() {
         //send event signal to Engine
-        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0);
+        vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0, 0, false);
         
         if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
             _syncKey.clear();
@@ -229,7 +233,9 @@ extern "C" {
     }
     
     NSString* ConvertUtil(NSString* str) {
-        return [NSString stringWithUTF8String:convertUtil([str UTF8String]).c_str()];
+        //NULL means the engine gave no answer
+        const char* converted = convertUtil([str UTF8String]);
+        return converted != NULL ? [NSString stringWithUTF8String:converted] : nil;
     }
     
     BOOL containUnicodeCompoundApp(NSString* topApp) {
@@ -295,15 +301,19 @@ extern "C" {
     }
     
     void saveSmartSwitchKeyData() {
-        getSmartSwitchKeySaveData(savedSmartSwitchKeyData);
-        NSData* _data = [NSData dataWithBytes:savedSmartSwitchKeyData.data() length:savedSmartSwitchKeyData.size()];
+        size_t size;
+        const Byte* savedData = getSmartSwitchKeySaveData(&size);
+        //NULL means the engine gave no answer; saving that would erase the saved apps
+        if (savedData == NULL)
+            return;
+        NSData* _data = [NSData dataWithBytes:savedData length:size];
         NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
         [prefs setObject:_data forKey:@"smartSwitchKey"];
     }
     
     void OnActiveAppChanged() { //use for smart switch key; improved on Sep 28th, 2019
         queryFrontMostApp();
-        _languageTemp = getAppInputMethodStatus(string(_frontMostApp.UTF8String), vLanguage | (vCodeTable << 1));
+        _languageTemp = getAppInputMethodStatus(_frontMostApp.UTF8String, vLanguage | (vCodeTable << 1));
         if ((_languageTemp & 0x01) != vLanguage) { //for input method
             if (_languageTemp != -1) {
                 vLanguage = _languageTemp;
@@ -326,7 +336,7 @@ extern "C" {
         onTableCodeChange();
         if (vRememberCode) {
             queryFrontMostApp();
-            setAppInputMethodStatus(string(_frontMostApp.UTF8String), vLanguage | (vCodeTable << 1));
+            setAppInputMethodStatus(_frontMostApp.UTF8String, vLanguage | (vCodeTable << 1));
             saveSmartSwitchKeyData();
         }
     }
@@ -334,7 +344,7 @@ extern "C" {
     void OnInputMethodChanged() {
         if (vUseSmartSwitchKey) {
             queryFrontMostApp();
-            setAppInputMethodStatus(string(_frontMostApp.UTF8String), vLanguage | (vCodeTable << 1));
+            setAppInputMethodStatus(_frontMostApp.UTF8String, vLanguage | (vCodeTable << 1));
             saveSmartSwitchKeyData();
         }
     }
@@ -557,12 +567,12 @@ extern "C" {
     
     void SendNewCharString(const bool& dataFromMacro=false, const Uint16& offset=0) {
         _j = 0;
-        _newCharSize = dataFromMacro ? pData->macroData.size() : pData->newCharCount;
+        _newCharSize = dataFromMacro ? pData->macroDataCount : pData->newCharCount;
         _willContinuteSending = false;
         
         if (_newCharSize > 0) {
             for (_k = dataFromMacro ? offset : pData->newCharCount - 1 - offset;
-                 dataFromMacro ? _k < pData->macroData.size() : _k >= 0;
+                 dataFromMacro ? _k < pData->macroDataCount : _k >= 0;
                  dataFromMacro ? _k++ : _k--) {
                 
                 if (_j >= 16) {
@@ -692,16 +702,16 @@ extern "C" {
                 SendBackspace();
             }
         }
-        const bool endsWithClipboard = !pData->macroData.empty() && pData->macroData.back() == (CLIPBOARD_MARK | PURE_CHARACTER_MASK);
+        const bool endsWithClipboard = pData->macroDataCount > 0 && pData->macroData[pData->macroDataCount - 1] == (CLIPBOARD_MARK | PURE_CHARACTER_MASK);
         if (endsWithClipboard)
-            pData->macroData.pop_back();
+            pData->macroDataCount--;
         
         //send real data
         if (!shouldSendKeyStepByStep()) {
-            if (!pData->macroData.empty())
+            if (pData->macroDataCount > 0)
                 SendNewCharString(true);
         } else {
-            for (int i = 0; i < pData->macroData.size(); i++) {
+            for (int i = 0; i < pData->macroDataCount; i++) {
                 if (pData->macroData[i] & PURE_CHARACTER_MASK) {
                     SendPureCharacter(pData->macroData[i]);
                 } else {
@@ -818,7 +828,7 @@ extern "C" {
                     vTempOffSpellChecking();
                 }
                 if (vTempOffOpenKey && !_hasJustUsedHotKey && _lastFlag & kCGEventFlagMaskCommand) {
-                    vTempOffEngine();
+                    vTempOffEngine(true);
                 }
                 _lastFlag = 0;
                 _hasJustUsedHotKey = false;

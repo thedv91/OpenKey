@@ -8,12 +8,12 @@
 
 @implementation MacroEntry
 
--(instancetype)initWithText:(const string&)text content:(const string&)content {
+-(instancetype)initWithText:(const char*)text content:(const char*)content {
     self = [super init];
     if (self) {
         //an imported file may hold bytes that are not valid UTF-8
-        _text = [NSString stringWithUTF8String:text.c_str()] ?: @"";
-        _content = [NSString stringWithUTF8String:content.c_str()] ?: @"";
+        _text = (text != NULL ? [NSString stringWithUTF8String:text] : nil) ?: @"";
+        _content = (content != NULL ? [NSString stringWithUTF8String:content] : nil) ?: @"";
     }
     return self;
 }
@@ -23,14 +23,10 @@
 @implementation MacroTable
 
 +(NSArray<MacroEntry*>*)allEntries {
-    vector<vector<Uint32>> keys;
-    vector<string> texts;
-    vector<string> contents;
-    getAllMacro(keys, texts, contents);
-    
-    NSMutableArray<MacroEntry*>* entries = [NSMutableArray arrayWithCapacity:texts.size()];
-    for (size_t i = 0; i < texts.size(); i++) {
-        [entries addObject:[[MacroEntry alloc] initWithText:texts[i] content:contents[i]]];
+    const size_t count = macroCount();
+    NSMutableArray<MacroEntry*>* entries = [NSMutableArray arrayWithCapacity:count];
+    for (size_t i = 0; i < count; i++) {
+        [entries addObject:[[MacroEntry alloc] initWithText:macroTextAt(i) content:macroContentAt(i)]];
     }
     return entries;
 }
@@ -61,22 +57,17 @@
 }
 
 +(void)addSavedMacros:(NSData*)macroData {
-    vector<vector<Uint32>> keys;
-    vector<string> texts;
-    vector<string> contents;
-    getAllMacro(keys, texts, contents);
-    
-    initMacroMap((const Byte*)macroData.bytes, (int)macroData.length);
-    for (size_t i = 0; i < texts.size(); i++) {
-        addMacro(texts[i], contents[i]);
-    }
+    mergeMacroMap((const Byte*)macroData.bytes, (int)macroData.length);
     [self save];
 }
 
 +(void)save {
-    vector<Byte> macroData;
-    getMacroSaveData(macroData);
-    NSData* data = [NSData dataWithBytes:macroData.data() length:macroData.size()];
+    size_t size;
+    const Byte* macroData = getMacroSaveData(&size);
+    //NULL means the engine gave no answer; saving that would erase the saved macros
+    if (macroData == NULL)
+        return;
+    NSData* data = [NSData dataWithBytes:macroData length:size];
     [[NSUserDefaults standardUserDefaults] setObject:data forKey:@"macroData"];
 }
 

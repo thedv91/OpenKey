@@ -33,7 +33,7 @@ SINGLE_LETTERS = {"a+", "a^", "e^", "o^", "o+", "u+", "d^", "a^1"}
 
 
 def spelling(syllable):
-    """Same format as getSpelling() in engine/EnglishWords.cpp."""
+    """Same format as write_spelling() in engine/src/english_words.rs."""
     letters, mark = "", ""
     for char in unicodedata.normalize("NFD", syllable.lower().replace("đ", "d^")):
         if char in MARKS:

@@ -119,12 +119,17 @@ void OpenKeyReEnableEventTap(void) {
     NSString *htmlString = [pasteboard stringForType:NSPasteboardTypeHTML];
     NSString *rawString = [pasteboard stringForType:NSPasteboardTypeString];
     bool converted = false;
+    //nil from ConvertUtil means the conversion failed: the clipboard keeps what it has
     if (htmlString != nil) {
         htmlString = ConvertUtil(htmlString);
+        if (htmlString == nil)
+            return NO;
         converted = true;
     }
     if (rawString != nil) {
         rawString = ConvertUtil(rawString);
+        if (rawString == nil)
+            return NO;
         converted = true;
     }
     if (converted) {
