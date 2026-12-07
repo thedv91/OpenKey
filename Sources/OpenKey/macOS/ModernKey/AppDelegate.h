@@ -7,7 +7,6 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import "ViewController.h"
 
 #define OPENKEY_BUNDLE @"io.github.thedv91.openkey"
 #define ORIGINAL_OPENKEY_BUNDLE @"com.tuyenmai.openkey"
@@ -16,6 +15,8 @@
 
 -(void)onImputMethodChanged:(BOOL)willNotify;
 -(void)onInputMethodSelected;
+-(void)onInputTypeSelected:(id)sender;
+-(void)onCodeSelected:(id)sender;
 
 -(void)askPermission;
 
@@ -27,10 +28,15 @@
 
 -(void)setGrayIcon:(BOOL)val;
 
+-(void)onControlPanelSelected;
+-(void)onConvertTool;
 -(void)onMacroSelected;
+-(void)onAboutSelected;
 -(void)onQuickConvert;
 -(void)setQuickConvertString;
 
 -(void)showIconOnDock:(BOOL)val;
 @end
+
+extern AppDelegate* appDelegate;
 
