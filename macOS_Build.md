@@ -22,3 +22,12 @@ Bấm Next để chọn nơi lưu trữ file Build. Vậy là xong, bạn đã c
 Lưu ý: trong quá trình build, nếu XCode bão lỗi `invalid in C99`, khả năng cao là ở trong file `MJAccessibilityUtils.m`, dòng 26 `isEnabled = AXAPIEnabled();`, bạn lên đầu file thêm khai báo `extern BOOL AXAPIEnabled();` là sẽ build được.
 
 Chúc các bạn Build OpenKey cho macOS thành công!
+
+## Phát hành bản cài đặt (DMG):
+Cần đăng nhập Xcode bằng tài khoản Apple Developer trả phí, có quyền dùng chứng chỉ Developer ID trên cloud của team. Không cần chứng chỉ trên máy hay mật khẩu notarize.
+
+Mỗi lần phát hành:
+1. Tăng `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` trong project, rồi commit.
+2. Chạy `TEAM_ID=<mã team Apple> scripts/release-macos.sh`. File cài đặt nằm ở `build/OpenKey<phiên bản>.dmg`.
+3. Tạo GitHub Release từ đúng commit đó và tải file DMG lên.
+4. Sau khi release đã công khai, cập nhật `latestVersion` trong `version.json` trên nhánh `master`. OpenKey đọc file này để báo có bản mới.
