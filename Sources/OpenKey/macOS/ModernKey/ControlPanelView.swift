@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ControlPanelView: View {
     @EnvironmentObject private var settings: AppSettings
+    private let canImportOriginalSettings = OriginalOpenKey.hasSettings
 
     var body: some View {
         VStack(spacing: 14) {
@@ -16,10 +17,11 @@ struct ControlPanelView: View {
             TabView {
                 typingTab.tabItem { Text("Bộ gõ") }
                 macroTab.tabItem { Text("Gõ tắt") }
+                AppRulesView().tabItem { Text("Ứng dụng") }
                 systemTab.tabItem { Text("Hệ thống") }
                 infoTab.tabItem { Text("Thông tin") }
             }
-            .frame(height: 250)
+            .frame(height: 280)
             HStack(spacing: 30) {
                 IconButton(title: "Kết thúc", icon: "ExitButton") { NSApp.terminate(nil) }
                 IconButton(title: "Mặc định", icon: "ThumbUp", action: confirmDefaultConfig)
@@ -78,6 +80,8 @@ struct ControlPanelView: View {
                 .help("Bạn đang sử dụng Safari và dùng chế độ gõ Tiếng Việt, bạn chuyển qua Terminal và chuyển chế độ gõ qua Tiếng Anh, OpenKey sẽ tự ghi nhớ thao tác cho bạn, khi bạn chuyển về lại Safari, OpenKey sẽ tự chuyển sang chế độ Tiếng Việt, sau đó nếu lại quay lại Terminal, OpenKey cũng sẽ tự đổi qua chế độ Tiếng Anh")
             Toggle("Tự ghi nhớ bảng mã theo ứng dụng", isOn: settings.binding(.rememberCode))
                 .help("OpenKey sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKey sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,...")
+            Toggle("Tự khôi phục từ tiếng Anh", isOn: settings.binding(.restoreEnglishWord))
+                .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKey trả lại các phím đã gõ.\nVí dụ: dât→data, pasword→password. Từ trùng với tiếng Việt như this→thí thì giữ nguyên")
         } trailing: {
             Toggle("Kiểm tra chính tả", isOn: settings.binding(.checkSpelling))
                 .help("Tính năng kiểm tra chính tả tương đối, hạn chế gõ sai từ")
@@ -92,6 +96,8 @@ struct ControlPanelView: View {
             .disabled(!settings.isOn(.checkSpelling))
             Toggle("Tạm tắt OpenKey bằng phím ⌘", isOn: settings.binding(.tempOffOpenKey))
                 .help("Bằng cách bấm phím Command, OpenKey sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới.")
+            Toggle("Khôi phục phím đã gõ bằng phím Esc", isOn: settings.binding(.restoreOnEsc))
+                .help("Bấm Esc khi đang gõ dở một từ để lấy lại đúng các phím đã gõ, ví dụ thí→this. Lần bấm này ứng dụng không nhận được phím Esc, nên người dùng Vim phải bấm thêm lần nữa")
         } footer: {
             Toggle("Tắt tiếng Việt khi bộ gõ hệ thống khác tiếng Anh", isOn: settings.binding(.otherLanguage))
                 .help("OpenKey sẽ tự động tắt gõ tiếng Việt khi bộ gõ hệ thống không phải là tiếng Anh.")
@@ -139,6 +145,10 @@ struct ControlPanelView: View {
             CheckNewVersionButton(appWindow: .controlPanel)
                 .help("Bấm vào đây để kiểm tra phiên bản mới của OpenKey")
         } footer: {
+            if canImportOriginalSettings {
+                Button("Nhập từ OpenKey gốc...", action: confirmImport)
+                    .help("Lấy cài đặt và bảng gõ tắt của bản OpenKey gốc từng dùng trên máy này")
+            }
             Toggle("Tương thích Telex trên các Layout khác (Dvorak, Coleman, ...)", isOn: settings.binding(.performLayoutCompat))
                 .help("(Thử nghiệm) Cho phép gõ Telex trên các Keyboard Layout khác nhau như Dvorak, Coleman, etc. Chỉ bật khi dùng Telex với các keyboard layout khác QWERTY")
         }
@@ -174,6 +184,19 @@ struct ControlPanelView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func confirmImport() {
+        let alert = NSAlert()
+        alert.messageText = "Nhập cài đặt và bảng gõ tắt từ OpenKey gốc?"
+        alert.informativeText = "Cài đặt hiện tại sẽ được thay bằng cài đặt của bản gốc. Từ gõ tắt đang có được giữ nguyên, chỉ thêm những từ còn thiếu."
+        alert.addButton(withTitle: "Nhập")
+        alert.addButton(withTitle: "Không")
+        alert.beginSheetModal(for: AppWindow.controlPanel.window) { response in
+            if response == .alertFirstButtonReturn {
+                OriginalOpenKey.importSettings()
+            }
+        }
     }
 
     private func confirmDefaultConfig() {

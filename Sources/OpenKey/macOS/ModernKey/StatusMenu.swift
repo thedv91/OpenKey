@@ -49,10 +49,12 @@ import AppKit
         inputTypeItems.forEach { $0.state = $0.tag == inputType ? .on : .off }
         codeItems.forEach { $0.state = $0.tag == codeTable ? .on : .off }
 
-        let icon = NSImage(named: isVietnamese ? "Status" : "StatusEng")
+        //the menu item shows the saved mode, the icon shows what typing in the front app does
+        let isTypingVietnamese = isVietnamese && !IsFrontAppAlwaysEnglish()
+        let icon = NSImage(named: isTypingVietnamese ? "Status" : "StatusEng")
         icon?.isTemplate = defaults.integer(forKey: "GrayIcon") != 0
         statusItem.button?.image = icon
-        statusItem.button?.alternateImage = NSImage(named: isVietnamese ? "StatusHighlighted" : "StatusHighlightedEng")
+        statusItem.button?.alternateImage = NSImage(named: isTypingVietnamese ? "StatusHighlighted" : "StatusHighlightedEng")
     }
 
     @objc func refreshQuickConvertHotKey() {

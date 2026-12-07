@@ -40,6 +40,8 @@ int vQuickEndConsonant = 0;
 int vOtherLanguage = 1;
 int vRememberCode = 1;
 int vTempOffOpenKey = 0;
+int vRestoreOnEsc = 0;
+int vRestoreEnglishWord = 0;
 
 int vUseGrayIcon = 0;
 int vShowOnStartUp = 0;

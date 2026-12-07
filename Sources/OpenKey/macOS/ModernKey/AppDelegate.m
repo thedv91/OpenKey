@@ -19,10 +19,12 @@
 #import "OpenKey-Swift.h"
 
 AppDelegate* appDelegate;
+extern void OpenKeyInit(void);
 extern void OnTableCodeChange(void);
 extern void OnInputMethodChanged(void);
 extern void RequestNewSession(void);
 extern void OnActiveAppChanged(void);
+extern void OnFrontAppChanged(void);
 
 //see document in Engine.h
 int vLanguage = 1;
@@ -49,6 +51,8 @@ int vQuickEndConsonant = 0;
 int vRememberCode = 1; //new on version 2.0
 int vOtherLanguage = 1; //new on version 2.0
 int vTempOffOpenKey = 0; //new on version 2.0
+int vRestoreOnEsc = 0;
+int vRestoreEnglishWord = 0;
 
 int vShowIconOnDock = 0; //new on version 2.0
 
@@ -172,11 +176,14 @@ extern bool convertToolDontAlertWhenCompleted;
             }
         }
         [self setQuickConvertString];
+        [self refreshStatusMenu]; //initEventTap loaded the rules of the front app
     });
     
     //load default config if is first launch
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"NonFirstTime"] == 0) {
         [self loadDefaultConfig];
+        if ([OriginalOpenKey hasSettings])
+            [OriginalOpenKey importSettings];
     }
     [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"NonFirstTime"];
     
@@ -226,6 +233,8 @@ extern bool convertToolDontAlertWhenCompleted;
     vRememberCode = 1;[[NSUserDefaults standardUserDefaults] setInteger:vRememberCode forKey:@"vRememberCode"];
     vOtherLanguage = 1;[[NSUserDefaults standardUserDefaults] setInteger:vOtherLanguage forKey:@"vOtherLanguage"];
     vTempOffOpenKey = 0;[[NSUserDefaults standardUserDefaults] setInteger:vTempOffOpenKey forKey:@"vTempOffOpenKey"];
+    vRestoreOnEsc = 0;[[NSUserDefaults standardUserDefaults] setInteger:vRestoreOnEsc forKey:@"vRestoreOnEsc"];
+    vRestoreEnglishWord = 0;[[NSUserDefaults standardUserDefaults] setInteger:vRestoreEnglishWord forKey:@"vRestoreEnglishWord"];
     vShowIconOnDock = 0;[[NSUserDefaults standardUserDefaults] setInteger:vShowIconOnDock forKey:@"vShowIconOnDock"];
     vFixChromiumBrowser = 0;[[NSUserDefaults standardUserDefaults] setInteger:vFixChromiumBrowser forKey:@"vFixChromiumBrowser"];
     vPerformLayoutCompat = 0;[[NSUserDefaults standardUserDefaults] setInteger:vPerformLayoutCompat forKey:@"vPerformLayoutCompat"];
@@ -234,6 +243,20 @@ extern bool convertToolDontAlertWhenCompleted;
     [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"RunOnStartup"];
 
     [self fillData];
+}
+
+//call after settings were written to NSUserDefaults without going through AppSettings
+-(void)reloadSettings {
+    RequestNewSession();
+    OpenKeyInit();
+    vShowIconOnDock = (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"vShowIconOnDock"];
+    [self showIconOnDock:vShowIconOnDock];
+    [self fillData];
+    [self setQuickConvertString];
+}
+
+-(void)refreshStatusMenu {
+    [statusMenu refresh];
 }
 
 -(void)setRunOnStartup:(BOOL)val {
@@ -375,9 +398,11 @@ extern bool convertToolDontAlertWhenCompleted;
 }
 
 -(void)activeAppChanged: (NSNotification*)note {
+    OnFrontAppChanged();
     if (vUseSmartSwitchKey && [OpenKeyManager isInited]) {
         OnActiveAppChanged();
     }
+    [self refreshStatusMenu];
 }
 
 -(void)registerSupportedNotification {

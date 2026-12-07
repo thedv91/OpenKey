@@ -10,6 +10,7 @@
 #import <Foundation/Foundation.h>
 #import "Engine.h"
 #import "EngineBridge.h"
+#import "EnglishWords.h"
 #import "AppDelegate.h"
 
 #define FRONT_APP [[NSWorkspace sharedWorkspace] frontmostApplication].bundleIdentifier
@@ -40,6 +41,27 @@ NSDictionary *keyStringToKeyCodeMap = @{
     @",": @43, @"<": @43, @".": @47, @">": @47, @"/": @44, @"?": @44
 };
 
+//stands for {clipboard} at the end of an expanded macro; a private use character, so no text contains it by accident
+static const Uint16 CLIPBOARD_MARK = 0xF8FE;
+
+static string expandMacroContent(const string& content) {
+    if (content.find('{') == string::npos)
+        return content;
+    
+    NSString* expanded = [NSString stringWithUTF8String:content.c_str()];
+    if (expanded == nil)
+        return content;
+    NSDateFormatter* formatter = [[NSDateFormatter alloc] init];
+    formatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    formatter.dateFormat = @"dd/MM/yyyy";
+    expanded = [expanded stringByReplacingOccurrencesOfString:@"{date}" withString:[formatter stringFromDate:[NSDate date]]];
+    formatter.dateFormat = @"HH:mm";
+    expanded = [expanded stringByReplacingOccurrencesOfString:@"{time}" withString:[formatter stringFromDate:[NSDate date]]];
+    if ([expanded hasSuffix:@"{clipboard}"])
+        expanded = [[expanded substringToIndex:expanded.length - @"{clipboard}".length] stringByAppendingString:[NSString stringWithCharacters:&CLIPBOARD_MARK length:1]];
+    return expanded.UTF8String;
+}
+
 extern "C" {
     //app which must sent special empty character
     NSArray* _niceSpaceApp = @[@"com.sublimetext.3",
@@ -68,7 +90,6 @@ extern "C" {
     Uint16 _newCharString[MAX_UNICODE_STRING];
     Uint16 _newCharSize;
     bool _willContinuteSending = false;
-    bool _willSendControlKey = false;
     
     vector<Uint16> _syncKey;
     
@@ -81,6 +102,50 @@ extern "C" {
     vector<Byte> savedSmartSwitchKeyData; ////use for smart switch key
     
     NSString* _frontMostApp = @"UnknownApp";
+    
+    NSDictionary<NSString*, NSNumber*>* _appRules;
+    int _frontAppRules = 0; //cached, because the callback needs it for every event
+    
+    void RequestNewSession();
+    
+    //unlike OnActiveAppChanged, runs whether or not smart switch key is on
+    void OnFrontAppChanged() {
+        NSString* frontApp = FRONT_APP;
+        int rules = frontApp != nil ? _appRules[frontApp].intValue : 0;
+        //like any switch between Vietnamese and English. Other app changes keep the session: this
+        //notification can arrive after the first keys of a word typed in the new app
+        if ((rules ^ _frontAppRules) & APP_RULE_ALWAYS_ENGLISH)
+            RequestNewSession();
+        _frontAppRules = rules;
+    }
+    
+    void OnAppRulesChanged() {
+        _appRules = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"appRules"];
+        OnFrontAppChanged();
+    }
+    
+    bool IsFrontAppAlwaysEnglish() {
+        return _frontAppRules & APP_RULE_ALWAYS_ENGLISH;
+    }
+    
+    bool shouldSendKeyStepByStep() {
+        return vSendKeyStepByStep || (_frontAppRules & APP_RULE_SEND_KEY_STEP_BY_STEP);
+    }
+    
+    NSData* readWordList(NSString* name) {
+        return [NSData dataWithContentsOfURL:[[NSBundle mainBundle] URLForResource:name withExtension:@"txt"]];
+    }
+    
+    void OnRestoreEnglishWordChanged() {
+        static bool isLoaded = false;
+        if (!vRestoreEnglishWord || isLoaded)
+            return;
+        NSData* englishWords = readWordList(@"EnglishWords");
+        NSData* vietnameseSyllables = readWordList(@"VietnameseSyllables");
+        initVietnameseSyllables((const char*)vietnameseSyllables.bytes, vietnameseSyllables.length);
+        initEnglishWords((const char*)englishWords.bytes, englishWords.length);
+        isLoaded = true;
+    }
     
     void OpenKeyInit() {
         //load saved data
@@ -105,6 +170,10 @@ extern "C" {
         LOAD_DATA(vRememberCode, vRememberCode);
         LOAD_DATA(vOtherLanguage, vOtherLanguage);
         LOAD_DATA(vTempOffOpenKey, vTempOffOpenKey);
+        LOAD_DATA(vRestoreOnEsc, vRestoreOnEsc);
+        LOAD_DATA(vRestoreEnglishWord, vRestoreEnglishWord);
+        OnRestoreEnglishWordChanged();
+        OnAppRulesChanged();
         
         LOAD_DATA(vFixChromiumBrowser, vFixChromiumBrowser);
         
@@ -120,6 +189,7 @@ extern "C" {
         NSUserDefaults *prefs = [NSUserDefaults standardUserDefaults];
         NSData *data = [prefs objectForKey:@"macroData"];
         initMacroMap((Byte*)data.bytes, (int)data.length);
+        macroContentExpander = expandMacroContent;
         
         //init and load smart switch key data
         data = [prefs objectForKey:@"smartSwitchKey"];
@@ -171,26 +241,57 @@ extern "C" {
         return false;
     }
 
-    BOOL isSpotlightVisible() {
-        NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
-                                                                        kCGNullWindowID));
-        for (NSDictionary *window in windows) {
-            if ([[window objectForKey:(__bridge NSString *)kCGWindowOwnerName] isEqualToString:@"Spotlight"]) {
-                return true;
-            }
-        }
-        return false;
+    BOOL isSpotlightWindow(NSDictionary* window) {
+        if ([window[(__bridge NSString *)kCGWindowOwnerName] isEqualToString:@"Spotlight"])
+            return true;
+        //on macOS 27 the search field belongs to Siri, which also has normal windows at layer 0
+        if ([window[(__bridge NSString *)kCGWindowLayer] intValue] == 0)
+            return false;
+        pid_t owner = [window[(__bridge NSString *)kCGWindowOwnerPID] intValue];
+        return [[NSRunningApplication runningApplicationWithProcessIdentifier:owner].bundleIdentifier isEqualToString:@"com.apple.campo"];
     }
 
-    BOOL shouldUseRecommendWorkaround(NSString* topApp) {
+    //runs for every key that changes the text. Asking for the owners of the windows is the slow part,
+    //so it is only done when the windows on screen are not the same as last time
+    BOOL isSpotlightVisible() {
+        static CFArrayRef lastWindowIDs = NULL;
+        static BOOL isVisible = false;
+        
+        CFArrayRef windowIDs = CGWindowListCreate(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID);
+        if (windowIDs == NULL)
+            return false;
+        if (lastWindowIDs != NULL && CFEqual(windowIDs, lastWindowIDs)) {
+            CFRelease(windowIDs);
+            return isVisible;
+        }
+        if (lastWindowIDs != NULL)
+            CFRelease(lastWindowIDs);
+        lastWindowIDs = NULL;
+        
+        isVisible = false;
+        NSArray *windows = CFBridgingRelease(CGWindowListCreateDescriptionFromArray(windowIDs));
+        for (NSDictionary *window in windows) {
+            if (isSpotlightWindow(window)) {
+                isVisible = true;
+                break;
+            }
+        }
+        if (windows != nil)
+            lastWindowIDs = windowIDs;
+        else
+            CFRelease(windowIDs); //ask again for the next key
+        return isVisible;
+    }
+
+    BOOL shouldUseRecommendWorkaround(NSString* topApp, BOOL isInSpotlight) {
         if (!vFixRecommendBrowser) return false;
-        if (isSpotlightVisible()) return false;
+        if (isInSpotlight) return false;
         if (topApp == nil) return true;
         return ![_recommendWorkaroundDisabledApp containsObject:topApp];
     }
 
-    BOOL shouldUseSelectionReplacement(NSString* topApp) {
-        return isSpotlightVisible() || [_recommendWorkaroundDisabledApp containsObject:topApp];
+    BOOL shouldUseSelectionReplacement(NSString* topApp, BOOL isInSpotlight) {
+        return isInSpotlight || [_recommendWorkaroundDisabledApp containsObject:topApp];
     }
     
     void saveSmartSwitchKeyData() {
@@ -401,13 +502,11 @@ extern "C" {
         CFRelease(eventVkeyUp);
     }
     
-    void SendCutKey() {
-        CGEventRef eventVkeyDown = CGEventCreateKeyboardEvent (myEventSource, KEY_X, true);
-        CGEventRef eventVkeyUp = CGEventCreateKeyboardEvent (myEventSource, KEY_X, false);
-        _privateFlag = CGEventGetFlags(eventVkeyDown);
-        _privateFlag |= NX_COMMANDMASK;
-        CGEventSetFlags(eventVkeyDown, _privateFlag);
-        CGEventSetFlags(eventVkeyUp, _privateFlag);
+    void SendCommandKey(const CGKeyCode& keyCode) {
+        CGEventRef eventVkeyDown = CGEventCreateKeyboardEvent (myEventSource, keyCode, true);
+        CGEventRef eventVkeyUp = CGEventCreateKeyboardEvent (myEventSource, keyCode, false);
+        CGEventSetFlags(eventVkeyDown, kCGEventFlagMaskCommand);
+        CGEventSetFlags(eventVkeyUp, kCGEventFlagMaskCommand);
         
         CGEventTapPostEvent(_proxy, eventVkeyDown);
         CGEventTapPostEvent(_proxy, eventVkeyUp);
@@ -416,11 +515,50 @@ extern "C" {
         CFRelease(eventVkeyUp);
     }
     
+    //key code that types "v" on the current keyboard layout: on Dvorak, Command with the QWERTY position is another shortcut
+    CGKeyCode getPasteKeyCode() {
+        TISInputSourceRef source = TISCopyCurrentKeyboardLayoutInputSource();
+        if (source == NULL)
+            return KEY_V;
+        CGKeyCode pasteKeyCode = KEY_V;
+        CFDataRef layoutData = (CFDataRef)TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData);
+        if (layoutData != NULL) {
+            const UCKeyboardLayout* layout = (const UCKeyboardLayout*)CFDataGetBytePtr(layoutData);
+            for (CGKeyCode keyCode = 0; keyCode < 50; keyCode++) {
+                UInt32 deadKeyState = 0;
+                UniCharCount length = 0;
+                UniChar character = 0;
+                //Command state, because "Dvorak - QWERTY ⌘" switches layout while Command is down
+                UCKeyTranslate(layout, keyCode, kUCKeyActionDown, cmdKey >> 8, LMGetKbdType(),
+                               kUCKeyTranslateNoDeadKeysMask, &deadKeyState, 1, &length, &character);
+                if (length == 1 && character == 'v') {
+                    pasteKeyCode = keyCode;
+                    break;
+                }
+            }
+        }
+        CFRelease(source);
+        return pasteKeyCode;
+    }
+    
+    //false for Enter, Tab, arrows and shortcuts. After a restore these go on to the app as the original
+    //event: a new one would lose the modifiers, and Shift + Enter would become Enter
+    bool isPressedKeyPrintable() {
+        return keyCodeToCharacter(_keycode) != 0 && !(OTHER_CONTROL_KEY);
+    }
+    
+    //the pressed key with its Shift state; Caps Lock only changes letters
+    Uint32 getPressedKeyData() {
+        Uint16 character = keyCodeToCharacter(_keycode);
+        bool isLetter = character >= 'a' && character <= 'z';
+        bool isCaps = (_flag & kCGEventFlagMaskShift) || (isLetter && (_flag & kCGEventFlagMaskAlphaShift));
+        return _keycode | (isCaps ? CAPS_MASK : 0);
+    }
+    
     void SendNewCharString(const bool& dataFromMacro=false, const Uint16& offset=0) {
         _j = 0;
         _newCharSize = dataFromMacro ? pData->macroData.size() : pData->newCharCount;
         _willContinuteSending = false;
-        _willSendControlKey = false;
         
         if (_newCharSize > 0) {
             for (_k = dataFromMacro ? offset : pData->newCharCount - 1 - offset;
@@ -477,13 +615,9 @@ extern "C" {
             }//end for
         }
         
-        if (!_willContinuteSending && (pData->code == vRestore || pData->code == vRestoreAndStartNewSession)) { //if is restore
-            if (keyCodeToCharacter(_keycode) != 0) {
-                _newCharSize++;
-                _newCharString[_j++] = keyCodeToCharacter(_keycode | ((_flag & kCGEventFlagMaskAlphaShift) || (_flag & kCGEventFlagMaskShift) ? CAPS_MASK : 0));
-            } else {
-                _willSendControlKey = true;
-            }
+        if (!_willContinuteSending && (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) { //if is restore
+            _newCharSize++;
+            _newCharString[_j++] = keyCodeToCharacter(getPressedKeyData());
         }
         if (!_willContinuteSending && pData->code == vRestoreAndStartNewSession) {
             startNewSession();
@@ -500,11 +634,6 @@ extern "C" {
 
         if (_willContinuteSending) {
             SendNewCharString(dataFromMacro, dataFromMacro ? _k : 16);
-        }
-        
-        //the case when hCode is vRestore or vRestoreAndStartNewSession, the word is invalid and last key is control key such as TAB, LEFT ARROW, RIGHT ARROW,...
-        if (_willSendControlKey) {
-            SendKeyCode(_keycode);
         }
     }
             
@@ -527,6 +656,10 @@ extern "C" {
     }
     
     void switchLanguage() {
+        if (IsFrontAppAlwaysEnglish()) {
+            NSBeep();
+            return;
+        }
         if (vLanguage == 0)
             vLanguage = 1;
         else
@@ -538,10 +671,19 @@ extern "C" {
     }
     
     void handleMacro() {
+        const BOOL isInSpotlight = isSpotlightVisible();
+        
         //fix autocomplete
-        if (shouldUseRecommendWorkaround(FRONT_APP)) {
+        if (shouldUseRecommendWorkaround(FRONT_APP, isInSpotlight)) {
             SendEmptyCharacter();
             pData->backspaceCount++;
+        }
+        
+        if (shouldUseSelectionReplacement(FRONT_APP, isInSpotlight)) {
+            for (int i = 0; i < pData->backspaceCount; i++) {
+                SendShiftAndLeftArrow();
+            }
+            pData->backspaceCount = 0;
         }
         
         //send backspace
@@ -550,9 +692,14 @@ extern "C" {
                 SendBackspace();
             }
         }
+        const bool endsWithClipboard = !pData->macroData.empty() && pData->macroData.back() == (CLIPBOARD_MARK | PURE_CHARACTER_MASK);
+        if (endsWithClipboard)
+            pData->macroData.pop_back();
+        
         //send real data
-        if (!vSendKeyStepByStep) {
-            SendNewCharString(true);
+        if (!shouldSendKeyStepByStep()) {
+            if (!pData->macroData.empty())
+                SendNewCharString(true);
         } else {
             for (int i = 0; i < pData->macroData.size(); i++) {
                 if (pData->macroData[i] & PURE_CHARACTER_MASK) {
@@ -562,7 +709,17 @@ extern "C" {
                 }
             }
         }
-        SendKeyCode(_keycode | (_flag & kCGEventFlagMaskShift ? CAPS_MASK : 0));
+        
+        if (endsWithClipboard) {
+            //the focused app pastes the clipboard itself, because macOS asks the user before it lets
+            //OpenKey read it, and that question would block the event tap. The pressed key is dropped:
+            //apps built on Chromium paste late, so a space would land before the pasted text and
+            //Return would send a chat message without it
+            SendCommandKey(getPasteKeyCode());
+            RequestNewSession(); //the engine does not know the pasted text, so it must not edit it
+        } else {
+            SendKeyCode(getPressedKeyData());
+        }
     }
 
     // TODO: Research API to convert character into CGKeyCode more elegantly!
@@ -677,7 +834,7 @@ extern "C" {
         _proxy = proxy;
         
         //If is in english mode
-        if (vLanguage == 0) {
+        if (vLanguage == 0 || IsFrontAppAlwaysEnglish()) {
             if (vUseMacro && vUseMacroInEnglishMode && type == kCGEventKeyDown) {
                 vEnglishMode((type == kCGEventKeyDown ? vKeyEventState::KeyDown : vKeyEventState::MouseDown),
                              _keycode,
@@ -747,8 +904,10 @@ extern "C" {
                 return event;
             } else if (pData->code == vWillProcess || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //handle result signal
                 
+                const BOOL isInSpotlight = isSpotlightVisible();
+                
                 //fix autocomplete
-                if (shouldUseRecommendWorkaround(FRONT_APP) && pData->extCode != 4) {
+                if (shouldUseRecommendWorkaround(FRONT_APP, isInSpotlight) && pData->extCode != 4) {
                     if (vFixChromiumBrowser && [_unicodeCompoundApp containsObject:FRONT_APP]) {
                         if (pData->backspaceCount > 0) {
                             SendShiftAndLeftArrow();
@@ -762,7 +921,7 @@ extern "C" {
                     }
                 }
 
-                if (shouldUseSelectionReplacement(FRONT_APP) && pData->backspaceCount > 0) {
+                if (shouldUseSelectionReplacement(FRONT_APP, isInSpotlight) && pData->backspaceCount > 0) {
                     for (_i = 0; _i < pData->backspaceCount; _i++) {
                         SendShiftAndLeftArrow();
                     }
@@ -777,7 +936,7 @@ extern "C" {
                 }
                 
                 //send new character
-                if (!vSendKeyStepByStep) {
+                if (!shouldSendKeyStepByStep()) {
                     SendNewCharString();
                 } else {
                     if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
@@ -785,12 +944,18 @@ extern "C" {
                             SendKeyCode(pData->charData[i]);
                         }
                     }
-                    if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
-                        SendKeyCode(_keycode | ((_flag & kCGEventFlagMaskAlphaShift) || (_flag & kCGEventFlagMaskShift) ? CAPS_MASK : 0));
+                    if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) {
+                        SendKeyCode(getPressedKeyData());
                     }
                     if (pData->code == vRestoreAndStartNewSession) {
                         startNewSession();
                     }
+                }
+                
+                if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && !isPressedKeyPrintable()) {
+                    if (IS_DOUBLE_CODE(vCodeTable)) //same as the break key above
+                        _syncKey.clear();
+                    return event; //arrives after everything posted here
                 }
             } else if (pData->code == vReplaceMaro) { //MACRO
                 handleMacro();

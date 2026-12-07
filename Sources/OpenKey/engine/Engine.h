@@ -188,6 +188,18 @@ extern int vOtherLanguage;
 extern int vTempOffOpenKey;
 
 /**
+ * 0: No; 1: Yes
+ * Esc gives the current word back as it was typed: thí -> this
+ */
+extern int vRestoreOnEsc;
+
+/**
+ * 0: No; 1: Yes
+ * Give an English word back when the word ends: dât -> data. Needs the lists in EnglishWords.h
+ */
+extern int vRestoreEnglishWord;
+
+/**
  * Call this function first to receive data pointer
  */
 void* vKeyInit();

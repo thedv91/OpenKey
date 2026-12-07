@@ -33,6 +33,12 @@ void initMacroMap(const Byte* pData, const int& size);
 void getMacroSaveData(vector<Byte>& outData);
 
 /**
+ * Set by the app to fill in the parts of a macro that change on each use, such as the date.
+ * Gets the saved content, returns the text to type
+ */
+extern string (*macroContentExpander)(const string& content);
+
+/**
  * Use to find full text by macro
  */
 bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode);

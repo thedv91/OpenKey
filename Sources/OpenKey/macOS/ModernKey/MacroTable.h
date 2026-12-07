@@ -20,6 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 +(BOOL)remove:(NSString*)text;
 +(void)importFile:(NSString*)path keepingExisting:(BOOL)keepExisting;
 +(void)exportFile:(NSString*)path;
+/// Adds macros saved by another OpenKey ("macroData" in its settings). A macro that already exists here is kept.
++(void)addSavedMacros:(NSData*)macroData;
 @end
 
 NS_ASSUME_NONNULL_END

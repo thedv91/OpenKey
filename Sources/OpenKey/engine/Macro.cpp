@@ -26,6 +26,8 @@ static Uint16 _kChar = 0;
 static Uint32 _charBuff;
 static int _kMacro;
 
+string (*macroContentExpander)(const string& content) = nullptr;
+
 static void convert(const string& str, vector<Uint32>& outData) {
     outData.clear();
     wstring data = utf8ToWideString(str);
@@ -129,6 +131,14 @@ void getMacroSaveData(vector<Byte>& outData) {
     }
 }
 
+static void getMacroContent(const MacroData& data, vector<Uint32>& outData) {
+    const string content = macroContentExpander ? macroContentExpander(data.macroContent) : data.macroContent;
+    if (content == data.macroContent)
+        outData = data.macroContentCode;
+    else
+        convert(content, outData);
+}
+
 static bool modifyCaseUnicode(Uint32& code, const bool& isUpperCase=true) {
     _charBuff = code;
     if (!(code & CHAR_CODE_MASK)) { //for normal char
@@ -157,9 +167,7 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
         key[c] = getCharacterCode(key[c]);
     }
     if (macroMap.find(key) != macroMap.end()) {
-        macroContentCode.clear();
-        MacroData data = macroMap[key];
-        macroContentCode = data.macroContentCode;
+        getMacroContent(macroMap[key], macroContentCode);
         return true;
     }
     if (vAutoCapsMacro) {
@@ -173,9 +181,7 @@ bool findMacro(vector<Uint32>& key, vector<Uint32>& macroContentCode) {
         
         if (key.size() > 0 && modifyCaseUnicode(key[0], false)) {
             if (macroMap.find(key) != macroMap.end()) {
-                macroContentCode.clear();
-                MacroData data = macroMap[key];
-                macroContentCode = data.macroContentCode;
+                getMacroContent(macroMap[key], macroContentCode);
                 for (c = 0; c < macroContentCode.size(); c++) {
                     if (c == 0 || _macroFlag) {
                         _kChar = keyCodeToCharacter(macroContentCode[c]);

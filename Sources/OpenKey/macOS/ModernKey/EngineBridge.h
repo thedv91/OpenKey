@@ -33,6 +33,8 @@ extern int vQuickEndConsonant;
 extern int vRememberCode;
 extern int vOtherLanguage;
 extern int vTempOffOpenKey;
+extern int vRestoreOnEsc;
+extern int vRestoreEnglishWord;
 
 //macOS only, defined in AppDelegate.m
 extern int vSendKeyStepByStep;
@@ -51,12 +53,19 @@ extern uint8_t convertToolFromCode;
 extern uint8_t convertToolToCode;
 extern int convertToolHotKey;
 
+//bits of a value in the "appRules" dictionary, whose keys are bundle identifiers
+#define APP_RULE_ALWAYS_ENGLISH 1
+#define APP_RULE_SEND_KEY_STEP_BY_STEP 2
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 //defined in OpenKey.mm
 void OnSpellCheckingChanged(void);
+void OnRestoreEnglishWordChanged(void);
+void OnAppRulesChanged(void);
+bool IsFrontAppAlwaysEnglish(void);
 
 #ifdef __cplusplus
 }

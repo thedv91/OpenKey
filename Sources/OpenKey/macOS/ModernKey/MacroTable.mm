@@ -60,6 +60,19 @@
     saveToFile(path.UTF8String);
 }
 
++(void)addSavedMacros:(NSData*)macroData {
+    vector<vector<Uint32>> keys;
+    vector<string> texts;
+    vector<string> contents;
+    getAllMacro(keys, texts, contents);
+    
+    initMacroMap((const Byte*)macroData.bytes, (int)macroData.length);
+    for (size_t i = 0; i < texts.size(); i++) {
+        addMacro(texts[i], contents[i]);
+    }
+    [self save];
+}
+
 +(void)save {
     vector<Byte> macroData;
     getMacroSaveData(macroData);

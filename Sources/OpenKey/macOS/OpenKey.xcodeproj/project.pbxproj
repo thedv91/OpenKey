@@ -49,6 +49,12 @@
 		5A1F00003000000000000087 /* ConvertToolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000017 /* ConvertToolView.swift */; };
 		5A1F00003000000000000088 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000018 /* AboutView.swift */; };
 		5A1F0000300000000000008A /* MacroTable.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F0000300000000000001A /* MacroTable.mm */; };
+		5A1F000030000000000000C0 /* AppRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000040 /* AppRulesView.swift */; };
+		5A1F000030000000000000C1 /* OriginalOpenKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000041 /* OriginalOpenKey.swift */; };
+		5A1F000030000000000000C2 /* EnglishWords.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000042 /* EnglishWords.cpp */; };
+		5A1F000030000000000000C4 /* EnglishWords.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000044 /* EnglishWords.txt */; };
+		5A1F000030000000000000C5 /* VietnameseSyllables.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000045 /* VietnameseSyllables.txt */; };
+		5A1F000030000000000000C6 /* WordLists-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5A1F00003000000000000046 /* WordLists-LICENSE.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -142,6 +148,13 @@
 		5A1F0000300000000000001A /* MacroTable.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacroTable.mm; sourceTree = "<group>"; };
 		5A1F0000300000000000001B /* EngineBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EngineBridge.h; sourceTree = "<group>"; };
 		5A1F0000300000000000001C /* OpenKey-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "OpenKey-Bridging-Header.h"; sourceTree = "<group>"; };
+		5A1F00003000000000000040 /* AppRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRulesView.swift; sourceTree = "<group>"; };
+		5A1F00003000000000000041 /* OriginalOpenKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalOpenKey.swift; sourceTree = "<group>"; };
+		5A1F00003000000000000042 /* EnglishWords.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EnglishWords.cpp; sourceTree = "<group>"; };
+		5A1F00003000000000000043 /* EnglishWords.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EnglishWords.h; sourceTree = "<group>"; };
+		5A1F00003000000000000044 /* EnglishWords.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "EnglishWords.txt"; path = "WordLists/EnglishWords.txt"; sourceTree = "<group>"; };
+		5A1F00003000000000000045 /* VietnameseSyllables.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "VietnameseSyllables.txt"; path = "WordLists/VietnameseSyllables.txt"; sourceTree = "<group>"; };
+		5A1F00003000000000000046 /* WordLists-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "WordLists-LICENSE.txt"; path = "WordLists/WordLists-LICENSE.txt"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -232,6 +245,11 @@
 				5A1F0000300000000000001A /* MacroTable.mm */,
 				5A1F0000300000000000001B /* EngineBridge.h */,
 				5A1F0000300000000000001C /* OpenKey-Bridging-Header.h */,
+				5A1F00003000000000000040 /* AppRulesView.swift */,
+				5A1F00003000000000000041 /* OriginalOpenKey.swift */,
+				5A1F00003000000000000044 /* EnglishWords.txt */,
+				5A1F00003000000000000045 /* VietnameseSyllables.txt */,
+				5A1F00003000000000000046 /* WordLists-LICENSE.txt */,
 				2371AAEE22FA85B200CA1B57 /* OpenKey.mm */,
 			);
 			path = ModernKey;
@@ -314,6 +332,8 @@
 				23E2E4962314FD3A006CCC3E /* DataType.h */,
 				23E2E4972314FD3A006CCC3E /* Macro.h */,
 				23E2E4952314FD3A006CCC3E /* Macro.cpp */,
+				5A1F00003000000000000042 /* EnglishWords.cpp */,
+				5A1F00003000000000000043 /* EnglishWords.h */,
 				23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */,
 				23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */,
 				23E2E4992314FD3A006CCC3E /* Vietnamese.h */,
@@ -405,6 +425,9 @@
 				232EDA5E21F1B33F0085D362 /* Assets.xcassets in Resources */,
 				232EDA6121F1B33F0085D362 /* Main.storyboard in Resources */,
 				2383405D2320F8170020F857 /* StartConvert@2x.png in Resources */,
+				5A1F000030000000000000C4 /* EnglishWords.txt in Resources */,
+				5A1F000030000000000000C5 /* VietnameseSyllables.txt in Resources */,
+				5A1F000030000000000000C6 /* WordLists-LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -428,6 +451,9 @@
 				5A1F00003000000000000084 /* StatusMenu.swift in Sources */,
 				5A1F00003000000000000085 /* ControlPanelView.swift in Sources */,
 				5A1F00003000000000000086 /* MacroView.swift in Sources */,
+				5A1F000030000000000000C0 /* AppRulesView.swift in Sources */,
+				5A1F000030000000000000C1 /* OriginalOpenKey.swift in Sources */,
+				5A1F000030000000000000C2 /* EnglishWords.cpp in Sources */,
 				5A1F00003000000000000087 /* ConvertToolView.swift in Sources */,
 				5A1F00003000000000000088 /* AboutView.swift in Sources */,
 				5A1F0000300000000000008A /* MacroTable.mm in Sources */,

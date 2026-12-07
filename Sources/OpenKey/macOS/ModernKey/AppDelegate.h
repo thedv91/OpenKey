@@ -25,6 +25,8 @@
 
 -(void)setRunOnStartup:(BOOL)val;
 -(void)loadDefaultConfig;
+-(void)reloadSettings;
+-(void)refreshStatusMenu;
 
 -(void)setGrayIcon:(BOOL)val;
 

@@ -27,6 +27,11 @@ extension SwitchSetting {
     static let allowConsonantZFWJ = SwitchSetting(key: "vAllowConsonantZFWJ") { vAllowConsonantZFWJ = $0 }
     static let tempOffSpelling = SwitchSetting(key: "vTempOffSpelling") { vTempOffSpelling = $0 }
     static let tempOffOpenKey = SwitchSetting(key: "vTempOffOpenKey") { vTempOffOpenKey = $0 }
+    static let restoreOnEsc = SwitchSetting(key: "vRestoreOnEsc") { vRestoreOnEsc = $0 }
+    static let restoreEnglishWord = SwitchSetting(key: "vRestoreEnglishWord") {
+        vRestoreEnglishWord = $0
+        OnRestoreEnglishWordChanged()
+    }
 
     static let useMacro = SwitchSetting(key: "UseMacro") { vUseMacro = $0 }
     static let useMacroInEnglishMode = SwitchSetting(key: "UseMacroInEnglishMode") { vUseMacroInEnglishMode = $0 }
@@ -132,6 +137,27 @@ extension SwitchSetting {
             defaults.set(Int(newValue.status), forKey: "SwitchKeyStatus")
             refresh()
         }
+    }
+
+    // MARK: Rules for single apps
+
+    /// Maps a bundle identifier to its APP_RULE_ bits. An app without any bit stays in the list until it is removed.
+    var appRules: [String: Int] {
+        get { defaults.dictionary(forKey: "appRules") as? [String: Int] ?? [:] }
+        set {
+            defaults.set(newValue, forKey: "appRules")
+            OnAppRulesChanged()
+            appDelegate.refreshStatusMenu()
+            refresh()
+        }
+    }
+
+    func appRuleBinding(_ rule: Int32, for bundleID: String) -> Binding<Bool> {
+        let bit = Int(rule)
+        return Binding(get: { self.appRules[bundleID, default: 0] & bit != 0 }, set: { isOn in
+            let otherRules = self.appRules[bundleID, default: 0] & ~bit
+            self.appRules[bundleID] = isOn ? otherRules | bit : otherRules
+        })
     }
 
     // MARK: Convert tool

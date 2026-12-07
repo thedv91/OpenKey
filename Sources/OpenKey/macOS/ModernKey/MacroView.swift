@@ -39,6 +39,9 @@ struct MacroView: View {
                     Label("Xoá", systemImage: "minus")
                 }
             }
+            Text("Nội dung có thể chứa {date} (ngày), {time} (giờ), và kết thúc bằng {clipboard} để dán clipboard.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
             Table(rows, selection: $selection) {
                 TableColumn("Từ gõ tắt", value: \.text).width(min: 40, ideal: 100, max: 160)
                 TableColumn("Nội dung đầy đủ", value: \.content)
