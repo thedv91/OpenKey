@@ -1,7 +1,9 @@
 ## Cách build cho macOS:
-Vì một số lý do mà OpenKey không thể đưa lêp Mac App Store được, nếu các bạn không yên tâm về file build chính thức từ tác giả, các bạn có thể tải mã nguồn về tự build lấy OpenKey cho mình. 
+
+Vì một số lý do mà OpenKey không thể đưa lêp Mac App Store được, nếu các bạn không yên tâm về file build chính thức từ tác giả, các bạn có thể tải mã nguồn về tự build lấy OpenKey cho mình.
 
 Yêu cầu:
+
 - macOS Ventura (13) trở lên.
 - XCode 14 trở lên.
 
@@ -24,9 +26,11 @@ Lưu ý: trong quá trình build, nếu XCode bão lỗi `invalid in C99`, khả
 Chúc các bạn Build OpenKey cho macOS thành công!
 
 ## Phát hành bản cài đặt (DMG):
+
 Cần đăng nhập Xcode bằng tài khoản Apple Developer trả phí, có quyền dùng chứng chỉ Developer ID trên cloud của team. Không cần chứng chỉ trên máy hay mật khẩu notarize.
 
 Mỗi lần phát hành:
+
 1. Tăng `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` trong project, rồi commit.
 2. Chạy `TEAM_ID=<mã team Apple> scripts/release-macos.sh`. File cài đặt nằm ở `build/OpenKey<phiên bản>.dmg`.
 3. Tạo GitHub Release từ đúng commit đó và tải file DMG lên.

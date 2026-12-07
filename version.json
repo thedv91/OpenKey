@@ -1,10 +1,10 @@
 {
-	"latestVersion": {
-		"versionName": "2.1.0",
-		"versionCode": 51
-	},
-	"latestWinVersion": {
-		"versionName": "2.0.2",
-		"versionCode": 131074
-	}
+  "latestVersion": {
+    "versionName": "2.1.0",
+    "versionCode": 51
+  },
+  "latestWinVersion": {
+    "versionName": "2.0.2",
+    "versionCode": 131074
+  }
 }
