@@ -522,7 +522,7 @@ extern int vPerformLayoutCompat;
 }
 
 - (IBAction)onSourceCode:(id)sender {
-  [[NSWorkspace sharedWorkspace] openURL: [NSURL URLWithString:@"https://github.com/tuyenvm/OpenKey"]];
+  [[NSWorkspace sharedWorkspace] openURL: [NSURL URLWithString:OPENKEY_REPO_URL]];
 }
 
 - (IBAction)onCheckNewVersionButton:(id)sender {

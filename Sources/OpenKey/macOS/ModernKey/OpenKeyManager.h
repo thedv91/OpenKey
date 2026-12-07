@@ -11,6 +11,9 @@
 
 #import <Cocoa/Cocoa.h>
 
+#define OPENKEY_REPO_URL @"https://github.com/thedv91/OpenKey"
+#define OPENKEY_RELEASES_URL @"https://github.com/thedv91/OpenKey/releases"
+
 typedef void (^CheckNewVersionCallback)(void);
 
 @interface OpenKeyManager : NSObject

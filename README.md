@@ -1,7 +1,11 @@
 
 # [OpenKey](http://open-key.org)
-### [Download bản mới nhất](https://github.com/tuyenvm/OpenKey/releases)
-[![GitHub release](https://img.shields.io/github/v/release/tuyenvm/OpenKey.svg)](https://github.com/tuyenvm/OpenKey/releases/latest)
+### [Download bản mới nhất cho macOS](https://github.com/thedv91/OpenKey/releases)
+[![GitHub release](https://img.shields.io/github/v/release/thedv91/OpenKey.svg)](https://github.com/thedv91/OpenKey/releases/latest)
+
+> Đây là bản chỉnh sửa từ [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey), dành cho macOS 13 trở lên. Bản này không phải bản phát hành chính thức của tác giả gốc, lỗi của bản này xin báo tại [thedv91/OpenKey](https://github.com/thedv91/OpenKey/issues).
+>
+> Nếu bạn từng dùng bản OpenKey gốc: thoát OpenKey cũ, chép bản này đè lên trong Applications, rồi cấp lại quyền Accessibility. Cài đặt và bảng gõ tắt cũ không tự chuyển sang.
 
 ### Open source Vietnamese Input App for macOS - Bộ gõ tiếng Việt nguồn mở cho macOS.
 Bộ gõ tiếng Việt mới cho macOS, sử dụng kỹ thuật `Backspace`. Loại bỏ lỗi gạch chân khó chịu ở bộ gõ mặc định. Hoàn toàn miễn phí và là nguồn mở, luôn cập nhật và phát triển.

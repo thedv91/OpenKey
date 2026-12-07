@@ -111,6 +111,17 @@ extern bool convertToolDontAlertWhenCompleted;
     [NSApp terminate:0];
 }
 
+-(void)askToQuitOriginalOpenKey {
+    NSAlert *alert = [[NSAlert alloc] init];
+    [alert setMessageText:@"OpenKey bản gốc đang chạy!"];
+    [alert setInformativeText:@"Hai bộ gõ chạy cùng lúc sẽ làm sai chữ. Vui lòng thoát OpenKey bản gốc rồi mở lại ứng dụng này."];
+    [alert addButtonWithTitle:@"OK"];
+
+    [alert.window makeKeyAndOrderFront:nil];
+    [alert.window setLevel:NSStatusWindowLevel];
+    [alert runModal];
+}
+
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
     appDelegate = self;
     
@@ -126,21 +137,32 @@ extern bool convertToolDontAlertWhenCompleted;
     NSArray<NSRunningApplication *>* runningApps = [[NSWorkspace sharedWorkspace] runningApplications];
     pid_t myPID = [[NSProcessInfo processInfo] processIdentifier];
     BOOL alreadyRunning = NO;
+    BOOL originalRunning = NO;
 
     for (NSRunningApplication *app in runningApps) {
-        if ([app.bundleIdentifier isEqualToString:OPENKEY_BUNDLE] &&
+        BOOL isOriginal = [app.bundleIdentifier isEqualToString:ORIGINAL_OPENKEY_BUNDLE];
+        if ((isOriginal || [app.bundleIdentifier isEqualToString:OPENKEY_BUNDLE]) &&
             app.processIdentifier != myPID) {
             pid_t pid = app.processIdentifier;
             struct proc_bsdinfo proc;
             int size = proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &proc, sizeof(proc));
             if (size == sizeof(proc) && proc.pbi_uid == currentUID) {
-                alreadyRunning = YES;
-                break;
+                if (isOriginal)
+                    originalRunning = YES;
+                else
+                    alreadyRunning = YES;
             }
         }
     }
 
     if (alreadyRunning) {
+        [NSApp terminate:nil];
+        return;
+    }
+    
+    //both apps would convert the same keys
+    if (originalRunning) {
+        [self askToQuitOriginalOpenKey];
         [NSApp terminate:nil];
         return;
     }

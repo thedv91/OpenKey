@@ -9,7 +9,8 @@
 #import <Cocoa/Cocoa.h>
 #import "ViewController.h"
 
-#define OPENKEY_BUNDLE @"com.tuyenmai.openkey"
+#define OPENKEY_BUNDLE @"io.github.thedv91.openkey"
+#define ORIGINAL_OPENKEY_BUNDLE @"com.tuyenmai.openkey"
 
 @interface AppDelegate : NSObject <NSApplicationDelegate>
 
