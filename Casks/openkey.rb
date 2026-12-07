@@ -1,6 +1,6 @@
 cask "openkey" do
-  version "2.0.7"
-  sha256 "47bb6a4200d4aac9cf9c27db735451f8d3cf4c8edccbc99f4b45fff40cb55270"
+  version "2.1.0"
+  sha256 "43bf18d67b9175e2f67408383cb9a7f1e6f2d20c06390c3a3e2a39d8291c9e8e"
 
   url "https://github.com/thedv91/OpenKey/releases/download/#{version}/OpenKey#{version}.dmg"
   name "OpenKey"
