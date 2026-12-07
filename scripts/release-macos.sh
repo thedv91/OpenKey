@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build, sign and notarize OpenKey for macOS, and package it as build/OpenKey<version>.dmg.
+# Build, sign and notarize OpenKeyNext for macOS, and package it as build/OpenKeyNext<version>.dmg.
 #
 #   TEAM_ID=<Apple team ID> scripts/release-macos.sh
 #
@@ -57,19 +57,19 @@ until xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath build/d
     sleep 15
 done
 
-app=build/dmg/OpenKey.app
+app=build/dmg/OpenKeyNext.app
 xcrun stapler validate "$app"
 spctl --assess --type execute --verbose "$app"
 
 version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
-dmg="build/OpenKey$version.dmg"
+dmg="build/OpenKeyNext$version.dmg"
 
 echo "==> Packaging $dmg"
 # The DMG itself is unsigned: the cloud-managed certificate only signs through Xcode, and
 # Gatekeeper checks the notarized app inside.
 ln -s /Applications build/dmg/Applications
 cp LICENSE build/dmg/LICENSE.txt
-hdiutil create -quiet -volname "OpenKey $version" -srcfolder build/dmg -format UDZO "$dmg"
+hdiutil create -quiet -volname "OpenKeyNext $version" -srcfolder build/dmg -format UDZO "$dmg"
 
 shasum -a 256 "$dmg"
 echo "After publishing the release, put this version and checksum in Casks/openkey.rb."

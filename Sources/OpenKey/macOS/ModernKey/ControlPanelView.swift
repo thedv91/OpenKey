@@ -77,11 +77,11 @@ struct ControlPanelView: View {
             Toggle("Viết Hoa chữ cái đầu câu", isOn: settings.binding(.upperCaseFirstChar))
                 .help("Tự động viết hoa sau dấu chấm ngắt câu và sau khi xuống dòng")
             Toggle("Chuyển chế độ thông minh", isOn: settings.binding(.smartSwitchKey))
-                .help("Bạn đang sử dụng Safari và dùng chế độ gõ Tiếng Việt, bạn chuyển qua Terminal và chuyển chế độ gõ qua Tiếng Anh, OpenKey sẽ tự ghi nhớ thao tác cho bạn, khi bạn chuyển về lại Safari, OpenKey sẽ tự chuyển sang chế độ Tiếng Việt, sau đó nếu lại quay lại Terminal, OpenKey cũng sẽ tự đổi qua chế độ Tiếng Anh")
+                .help("Bạn đang sử dụng Safari và dùng chế độ gõ Tiếng Việt, bạn chuyển qua Terminal và chuyển chế độ gõ qua Tiếng Anh, OpenKeyNext sẽ tự ghi nhớ thao tác cho bạn, khi bạn chuyển về lại Safari, OpenKeyNext sẽ tự chuyển sang chế độ Tiếng Việt, sau đó nếu lại quay lại Terminal, OpenKeyNext cũng sẽ tự đổi qua chế độ Tiếng Anh")
             Toggle("Tự ghi nhớ bảng mã theo ứng dụng", isOn: settings.binding(.rememberCode))
-                .help("OpenKey sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKey sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,...")
+                .help("OpenKeyNext sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKeyNext sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,...")
             Toggle("Tự khôi phục từ tiếng Anh", isOn: settings.binding(.restoreEnglishWord))
-                .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKey trả lại các phím đã gõ.\nVí dụ: dât→data, pasword→password. Từ trùng với tiếng Việt như this→thí thì giữ nguyên")
+                .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKeyNext trả lại các phím đã gõ.\nVí dụ: dât→data, pasword→password. Từ trùng với tiếng Việt như this→thí thì giữ nguyên")
         } trailing: {
             Toggle("Kiểm tra chính tả", isOn: settings.binding(.checkSpelling))
                 .help("Tính năng kiểm tra chính tả tương đối, hạn chế gõ sai từ")
@@ -94,13 +94,13 @@ struct ControlPanelView: View {
                     .help("Tạm tắt kiểm tra chính tả khi gõ một từ nào đó như từ Đắk Lắk, Krông,... Kiểm tra chính tả sẽ phục hồi trở lại cho từ tiếp theo")
             }
             .disabled(!settings.isOn(.checkSpelling))
-            Toggle("Tạm tắt OpenKey bằng phím ⌘", isOn: settings.binding(.tempOffOpenKey))
-                .help("Bằng cách bấm phím Command, OpenKey sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới.")
+            Toggle("Tạm tắt OpenKeyNext bằng phím ⌘", isOn: settings.binding(.tempOffOpenKey))
+                .help("Bằng cách bấm phím Command, OpenKeyNext sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới.")
             Toggle("Khôi phục phím đã gõ bằng phím Esc", isOn: settings.binding(.restoreOnEsc))
                 .help("Bấm Esc khi đang gõ dở một từ để lấy lại đúng các phím đã gõ, ví dụ thí→this. Lần bấm này ứng dụng không nhận được phím Esc, nên người dùng Vim phải bấm thêm lần nữa")
         } footer: {
             Toggle("Tắt tiếng Việt khi bộ gõ hệ thống khác tiếng Anh", isOn: settings.binding(.otherLanguage))
-                .help("OpenKey sẽ tự động tắt gõ tiếng Việt khi bộ gõ hệ thống không phải là tiếng Anh.")
+                .help("OpenKeyNext sẽ tự động tắt gõ tiếng Việt khi bộ gõ hệ thống không phải là tiếng Anh.")
         }
     }
 
@@ -127,7 +127,7 @@ struct ControlPanelView: View {
     private var systemTab: some View {
         TwoColumns {
             Toggle("Hiện biểu tượng trên thanh Dock", isOn: settings.binding(.showIconOnDock))
-                .help("Hiện biểu tượng OpenKey trên thanh Dock của máy bạn")
+                .help("Hiện biểu tượng OpenKeyNext trên thanh Dock của máy bạn")
             Toggle("Bật bảng này khi khởi động", isOn: settings.binding(.showUIOnStartup))
                 .help("Hiện bảng điều khiển này mỗi khi chạy chương trình")
             Toggle("Biểu tượng hiện đại trên thanh menu", isOn: settings.binding(.grayIcon))
@@ -141,9 +141,9 @@ struct ControlPanelView: View {
             Toggle("Gửi từng phím (bật nếu bị lỗi)", isOn: settings.binding(.sendKeyStepByStep))
                 .help("Mặc định nên tắt, với các ứng dụng gặp lỗi thì thử bật tính năng này lên")
             Toggle("Kiểm tra bản mới lúc khởi động", isOn: $settings.checkUpdateOnStartup)
-                .help("Tự động kiểm tra phiên bản mới nhất mỗi khi khởi chạy OpenKey")
+                .help("Tự động kiểm tra phiên bản mới nhất mỗi khi khởi chạy OpenKeyNext")
             CheckNewVersionButton(appWindow: .controlPanel)
-                .help("Bấm vào đây để kiểm tra phiên bản mới của OpenKey")
+                .help("Bấm vào đây để kiểm tra phiên bản mới của OpenKeyNext")
         } footer: {
             if canImportOriginalSettings {
                 Button("Nhập từ OpenKey gốc...", action: confirmImport)
@@ -160,23 +160,22 @@ struct ControlPanelView: View {
                 .resizable()
                 .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 10) {
-                Text("OpenKey - Bộ gõ Tiếng Việt nguồn mở đa nền tảng").font(.headline)
+                Text("OpenKeyNext - Bộ gõ Tiếng Việt cho macOS").font(.headline)
                 Grid(alignment: .leading, verticalSpacing: 4) {
                     GridRow {
                         Text("Trang chủ")
-                        WebLink(address: "https://open-key.org")
+                        WebLink(address: OPENKEY_REPO_URL)
                     }
                     GridRow {
-                        Text("Facebook")
-                        WebLink(address: "https://www.facebook.com/OpenKeyVN")
+                        Text("OpenKey gốc")
+                        WebLink(address: ORIGINAL_OPENKEY_REPO_URL)
                     }
                 }
                 Text(AppInfo.versionDescription)
-                Text("OpenKey cho macOS là phần mềm mã nguồn mở và được phát hành miễn phí. Bạn hoàn toàn có thể đóng góp ý kiến, yêu cầu tính năng mới qua email của tác giả hoặc trên github.")
+                Text("OpenKeyNext là phần mềm mã nguồn mở và được phát hành miễn phí. Bạn có thể góp ý, báo lỗi hoặc yêu cầu tính năng mới trên GitHub.")
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 4) {
-                    Text("Mai Vũ Tuyên © 2019 -")
-                    Link("maivutuyen.91@gmail.com", destination: URL(string: "mailto:maivutuyen.91@gmail.com")!)
+                HStack {
+                    Text("Dựa trên OpenKey © 2019 Mai Vũ Tuyên")
                     Spacer()
                     Button("Mã nguồn...") { NSWorkspace.shared.open(URL(string: OPENKEY_REPO_URL)!) }
                 }

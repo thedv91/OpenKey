@@ -119,7 +119,7 @@ struct MacroView: View {
         panel.message = "Chọn nơi lưu dữ liệu gõ tắt"
         panel.allowedContentTypes = [.plainText]
         panel.isExtensionHidden = false
-        panel.nameFieldStringValue = "OpenKeyMacro"
+        panel.nameFieldStringValue = "OpenKeyNextMacro"
         if panel.runModal() == .OK, let url = panel.url {
             MacroTable.exportFile(url.path)
         }

@@ -7,7 +7,7 @@ import SwiftUI
 
 /// One of the app's windows. It is created the first time it is shown and kept after it is closed.
 @objc final class AppWindow: NSObject {
-    @objc static let controlPanel = AppWindow(title: "OpenKey \(AppInfo.version) - Bộ gõ Tiếng Việt") { ControlPanelView() }
+    @objc static let controlPanel = AppWindow(title: "OpenKeyNext \(AppInfo.version) - Bộ gõ Tiếng Việt") { ControlPanelView() }
     @objc static let macro = AppWindow(title: "Thiết lập gõ tắt", styleMask: [.titled, .closable, .miniaturizable, .resizable]) { MacroView() }
     @objc static let convertTool = AppWindow(title: "Công cụ chuyển mã") { ConvertToolView() }
     @objc static let about = AppWindow(title: "Giới thiệu") { AboutView() }

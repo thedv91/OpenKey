@@ -14,7 +14,7 @@ struct AboutView: View {
                 .resizable()
                 .frame(width: 96, height: 96)
             VStack(alignment: .leading, spacing: 10) {
-                Text("OpenKey").font(.largeTitle)
+                Text("OpenKeyNext").font(.largeTitle)
                 Text("Bộ gõ Tiếng Việt dành cho macOS")
                 Text(AppInfo.versionDescription)
                 Grid(alignment: .leading, verticalSpacing: 4) {
@@ -27,15 +27,15 @@ struct AboutView: View {
                         WebLink(address: OPENKEY_RELEASES_URL)
                     }
                     GridRow {
-                        Text("Fanpage:")
-                        WebLink(address: "https://www.facebook.com/OpenKeyVN")
+                        Text("OpenKey gốc:")
+                        WebLink(address: ORIGINAL_OPENKEY_REPO_URL)
                     }
                 }
                 Toggle("Kiểm tra bản mới khi khởi động", isOn: $settings.checkUpdateOnStartup)
                 HStack {
                     CheckNewVersionButton(appWindow: .about)
                     Spacer()
-                    Text("Mai Vũ Tuyên © 2019")
+                    Text("Dựa trên OpenKey © 2019 Mai Vũ Tuyên")
                 }
             }
         }

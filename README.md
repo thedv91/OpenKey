@@ -1,5 +1,5 @@
 
-# OpenKey
+# OpenKeyNext
 **Bộ gõ tiếng Việt cho macOS, gõ xen tiếng Anh mà không cần chuyển chế độ.** Miễn phí, mã nguồn mở, dành cho macOS 13 trở lên.
 
 ### [Tải bản mới nhất](https://github.com/thedv91/OpenKey/releases/latest) hoặc [cài bằng Homebrew](#cài-đặt)
@@ -16,17 +16,17 @@ Gõ `data` rồi bấm Space, bạn nhận được `data` chứ không phải `
 | `password` | pasword | **password** |
 | `vieetj` | việt | **việt** |
 
-Thử với 1.000 từ tiếng Anh thông dụng nhất bằng kiểu gõ Telex, số từ bị gõ sai giảm từ 334 xuống 49. Những từ còn lại ra một chữ có nghĩa khác, như `this` ra `thí`, nên OpenKey giữ nguyên. Với các từ đó, dùng phím Esc.
+Thử với 1.000 từ tiếng Anh thông dụng nhất bằng kiểu gõ Telex, số từ bị gõ sai giảm từ 334 xuống 49. Những từ còn lại ra một chữ có nghĩa khác, như `this` ra `thí`, nên OpenKeyNext giữ nguyên. Với các từ đó, dùng phím Esc.
 
 ### Bấm Esc để lấy lại phím đã gõ
-Lỡ ra `thí` khi muốn gõ `this`? Bấm Esc trước khi gõ phím cách, OpenKey trả lại đúng các phím bạn đã bấm.
+Lỡ ra `thí` khi muốn gõ `this`? Bấm Esc trước khi gõ phím cách, OpenKeyNext trả lại đúng các phím bạn đã bấm.
 
 Bật hai tính năng trên trong *Bảng điều khiển*, tab *Bộ gõ*. Cả hai đều tắt sẵn khi mới cài.
 
 ![Tab Bộ gõ](docs/images/control-panel-typing.png "Bộ gõ")
 
 ### Khóa tiếng Anh cho từng ứng dụng
-Chọn Terminal, Xcode hay ứng dụng bất kỳ trong tab *Ứng dụng*. OpenKey luôn gõ tiếng Anh ở đó và trở lại chế độ cũ khi bạn sang ứng dụng khác.
+Chọn Terminal, Xcode hay ứng dụng bất kỳ trong tab *Ứng dụng*. OpenKeyNext luôn gõ tiếng Anh ở đó và trở lại chế độ cũ khi bạn sang ứng dụng khác.
 
 ![Tab Ứng dụng](docs/images/control-panel-apps.png "Ứng dụng")
 
@@ -42,16 +42,18 @@ Phần xử lý chữ mất khoảng 0,15 micro giây cho mỗi phím khi bật 
 ![Bảng gõ tắt](docs/images/macro-table.png "Gõ tắt")
 
 ### Chuyển từ OpenKey gốc không phải cài đặt lại
-Thoát OpenKey cũ, chép bản này đè lên trong Applications, rồi [cấp lại quyền](#note---lưu-ý). Lần mở đầu tiên, OpenKey tự lấy cài đặt và bảng gõ tắt của bản gốc. Nếu đã dùng bản này từ trước, bấm *Nhập từ OpenKey gốc...* trong tab *Hệ thống*.
+Thoát OpenKey cũ, kéo `OpenKeyNext.app` vào Applications, rồi [cấp quyền](#note---lưu-ý). Lần mở đầu tiên, OpenKeyNext tự lấy cài đặt và bảng gõ tắt của bản gốc. Nếu đã dùng bản này từ trước, bấm *Nhập từ OpenKey gốc...* trong tab *Hệ thống*.
 
-> Đây là bản chỉnh sửa từ [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey), không phải bản phát hành chính thức của tác giả gốc. Lỗi của bản này xin báo tại [thedv91/OpenKey](https://github.com/thedv91/OpenKey/issues).
+Nếu đang dùng bản mang tên OpenKey của dự án này (2.1.0 trở về trước), hãy thoát rồi xoá `OpenKey.app` đó khỏi Applications trước khi mở `OpenKeyNext.app`. Hai app dùng chung một mã định danh: cài đặt và bảng gõ tắt vẫn còn nguyên, nhưng OpenKeyNext sẽ tự thoát nếu bản cũ còn đang chạy.
+
+> OpenKeyNext là bản chỉnh sửa từ [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey), không phải bản phát hành chính thức của tác giả gốc. Lỗi của bản này xin báo tại [thedv91/OpenKey](https://github.com/thedv91/OpenKey/issues).
 
 ## Giới thiệu
-OpenKey dùng kỹ thuật `Backspace`, nên không có gạch chân dưới chữ đang gõ như bộ gõ mặc định của macOS.
+OpenKeyNext dùng kỹ thuật `Backspace`, nên không có gạch chân dưới chữ đang gõ như bộ gõ mặc định của macOS.
 
 Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tải về tự build và cải tiến. Nếu tái phân phối bản cải tiến, bản đó cũng phải là mã nguồn mở và ghi rõ bản gốc là OpenKey.
 
-**Hãy tắt hẳn bộ gõ khác khi dùng OpenKey.** Hai bộ gõ chạy cùng lúc sẽ làm sai chữ.
+**Hãy tắt hẳn bộ gõ khác khi dùng OpenKeyNext.** Hai bộ gõ chạy cùng lúc sẽ làm sai chữ.
 
 ![Tab Gõ tắt](docs/images/control-panel-macro.png "Gõ tắt")
 ![Tab Hệ thống](docs/images/control-panel-system.png "Hệ thống")
@@ -77,7 +79,7 @@ Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tả
 - **Grammar check** (On/Off) - Kiểm tra ngữ pháp.
 - **Spelling check** (On/Off) - Kiểm tra chính tả.
 - **Restore key if invalid word** (on/off) - Phục hồi phím với từ sai.
-- **Tự khôi phục từ tiếng Anh** (On/Off) - Gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt thì OpenKey trả lại các phím đã gõ: `dât` → `data`, `pasword` → `password`. Từ trùng với tiếng Việt như `thí` (`this`) được giữ nguyên.
+- **Tự khôi phục từ tiếng Anh** (On/Off) - Gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt thì OpenKeyNext trả lại các phím đã gõ: `dât` → `data`, `pasword` → `password`. Từ trùng với tiếng Việt như `thí` (`this`) được giữ nguyên.
 - **Khôi phục phím đã gõ bằng phím Esc** (On/Off) - Đang gõ dở một từ, bấm Esc để lấy lại đúng các phím đã gõ: `thí` → `this`. Lần bấm này ứng dụng không nhận được phím Esc.
 - **Run on startup** (On/Off) - Chạy cùng macOS.
 - **Gray menu bar icon** (On/Off) - Biểu tượng xám trên thanh menu phù hợp với chế độ Dark mode.
@@ -85,23 +87,23 @@ Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tả
 - **Autocorrect fixed** (On/Off) - Sửa lỗi autocorrect trên trình duyệt như Chrome, Safari, Firefox, Microsoft Excel.
 - **Underline issue fixed on macOS** (On/Off) - Sửa lỗi gạch chân trên macOS.
 - **Tạm tắt kiểm tra chính tả bằng phím Ctrl** (On/Off).
-- **Tạm tắt OpenKey bằng phím Cmd/Alt** (On/Off).
+- **Tạm tắt OpenKeyNext bằng phím Cmd/Alt** (On/Off).
 - **Cho phép dùng f z w j làm phụ âm đầu** (On/Off).
 - **Gõ tắt phụ âm đầu: f->ph, j->gi, w->qu** (On/Off).
 - **Gõ tắt phụ âm cuối: g->ng, h->nh, k->ch** (On/Off).
 - **Hiện biểu tượng trên thanh Dock** (On/Off). Bấm vào icon trên thanh Dock sẽ mở nhanh Bảng điều khiển.
-- **Macro** - Tính năng gõ tắt vô cùng tiện lợi. Gõ tắt của macOS chỉ hỗ trợ 20 ký tự, còn OpenKey không giới hạn ký tự. Nội dung có thể chứa `{date}` (ngày), `{time}` (giờ), và kết thúc bằng `{clipboard}` để dán clipboard. Khi dán clipboard, phím bấm sau từ gõ tắt (Space, Enter,...) chỉ kích hoạt gõ tắt, không được gõ ra.
-- **Chuyển chế độ thông minh:** (On/Off) - Bạn đang dùng chế độ gõ Tiếng Việt trên ứng dụng A, bạn chuyển qua ứng dụng B trước đó bạn dùng chế độ gõ Tiếng Anh, OpenKey sẽ tự động chuyển qua chế độ gõ Tiếng Anh cho bạn, khi bạn quay lại ứng dụng A, OpenKey tất nhiên sẽ chuyển lại chế độ gõ tiếng Việt, rất cơ động.
+- **Macro** - Tính năng gõ tắt vô cùng tiện lợi. Gõ tắt của macOS chỉ hỗ trợ 20 ký tự, còn OpenKeyNext không giới hạn ký tự. Nội dung có thể chứa `{date}` (ngày), `{time}` (giờ), và kết thúc bằng `{clipboard}` để dán clipboard. Khi dán clipboard, phím bấm sau từ gõ tắt (Space, Enter,...) chỉ kích hoạt gõ tắt, không được gõ ra.
+- **Chuyển chế độ thông minh:** (On/Off) - Bạn đang dùng chế độ gõ Tiếng Việt trên ứng dụng A, bạn chuyển qua ứng dụng B trước đó bạn dùng chế độ gõ Tiếng Anh, OpenKeyNext sẽ tự động chuyển qua chế độ gõ Tiếng Anh cho bạn, khi bạn quay lại ứng dụng A, OpenKeyNext tất nhiên sẽ chuyển lại chế độ gõ tiếng Việt, rất cơ động.
 - **Thiết lập riêng cho từng ứng dụng** - Trong tab *Ứng dụng*, chọn ứng dụng luôn gõ tiếng Anh (Terminal, trình soạn code,...) hoặc cần *Gửi từng phím*.
 - **Viết Hoa chữ cái đầu câu** (On/Off) - Khi gõ văn bản dài, đôi khi bạn quên ghi hoa chữ cái đầu câu khi kết thúc một câu hoặc khi xuống hàng, tính năng này sẽ tự ghi hoa chữ cái đầu câu cho bạn, thật tuyệt vời.
 - **Chế độ “Gửi từng phím”:** (On/Off) mặc định dùng kỹ thuật mới gửi dữ liệu 1 lần thay vì gửi nhiều lần cho chuỗi ký tự, nên nếu có ứng dụng nào không tương thích, hãy bật tính năng này lên, mặc định thì nên tắt vì kỹ thuật mới sẽ chạy nhanh hơn.
-- **Cập nhật tự động:** tính năng hỗ trợ cập nhật phiên bản OpenKey mới nhất mỗi khi mở OpenKey hoặc tự check trong phần mục Giới thiệu.
+- **Cập nhật tự động:** tính năng hỗ trợ cập nhật phiên bản OpenKeyNext mới nhất mỗi khi mở OpenKeyNext hoặc tự check trong phần mục Giới thiệu.
 - **Công cụ chuyển mã:** hỗ trợ chuyển mã qua lại văn bản, thích hợp cho việc chuyển đổi văn bản cũ viết bằng VNI, TCVN3 qua Unicode,... Hỗ trợ cấu hình phím tắt chuyển mã nhanh, bảng cấu hình tùy chọn chuyển mã.
-- **Tự ghi nhớ bảng mã theo ứng dụng:** Phù hợp cho các bạn dùng Photoshop, CAD,... với các bảng mã VNI, TCVN3. OpenKey tự ghi nhớ ứng dụng nào dùng bảng mã nào để lần sau sử dụng Photoshop, CAD,... OpenKey có thể tự chuyển sang bảng mã đó.
+- **Tự ghi nhớ bảng mã theo ứng dụng:** Phù hợp cho các bạn dùng Photoshop, CAD,... với các bảng mã VNI, TCVN3. OpenKeyNext tự ghi nhớ ứng dụng nào dùng bảng mã nào để lần sau sử dụng Photoshop, CAD,... OpenKeyNext có thể tự chuyển sang bảng mã đó.
 - ...
 
 ## Cài đặt
-Tải bản OpenKey mới nhất từ [đây](https://github.com/thedv91/OpenKey/releases/latest), mở file `dmg` ra rồi kéo thả `OpenKey.app` vào thư mục `Applications`.
+Tải bản OpenKeyNext mới nhất từ [đây](https://github.com/thedv91/OpenKey/releases/latest), mở file `dmg` ra rồi kéo thả `OpenKeyNext.app` vào thư mục `Applications`.
 
 Hoặc cài bằng Homebrew:
 ```bash
@@ -110,7 +112,7 @@ brew install --cask thedv91/openkey/openkey
 ```
 
 ## Note - Lưu ý:
-OpenKey cần cấp quyền, vào *System Settings -> Privacy & Security -> Accessibility*, kích hoạt `OpenKey.app`. Trên macOS 27, mục này có tên *Device Control and Data Access* (*Điều khiển thiết bị và truy cập dữ liệu*). **Không tắt nó khi đang dùng OpenKey**.
+OpenKeyNext cần cấp quyền, vào *System Settings -> Privacy & Security -> Accessibility*, kích hoạt `OpenKeyNext.app`. Trên macOS 27, mục này có tên *Device Control and Data Access* (*Điều khiển thiết bị và truy cập dữ liệu*). **Không tắt nó khi đang dùng OpenKeyNext**.
 
 ## Danh sách từ
 Danh sách từ tiếng Anh và âm tiết tiếng Việt lấy từ dữ liệu của [Gõ Nhanh](https://github.com/khaphanspace/gonhanh.org), giấy phép BSD 3-Clause.

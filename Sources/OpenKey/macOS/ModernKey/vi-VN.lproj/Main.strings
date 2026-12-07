@@ -2,8 +2,8 @@
 /* Class = "NSMenuItem"; title = "Customize Toolbar…"; ObjectID = "1UK-8n-QPP"; */
 "1UK-8n-QPP.title" = "Customize Toolbar…";
 
-/* Class = "NSMenuItem"; title = "OpenKey"; ObjectID = "1Xt-HY-uBw"; */
-"1Xt-HY-uBw.title" = "OpenKey";
+/* Class = "NSMenuItem"; title = "OpenKeyNext"; ObjectID = "1Xt-HY-uBw"; */
+"1Xt-HY-uBw.title" = "OpenKeyNext";
 
 /* Class = "NSMenu"; title = "Find"; ObjectID = "1b7-l0-nxx"; */
 "1b7-l0-nxx.title" = "Find";
@@ -41,8 +41,8 @@
 /* Class = "NSMenuItem"; title = "Enter Full Screen"; ObjectID = "4J7-dP-txa"; */
 "4J7-dP-txa.title" = "Enter Full Screen";
 
-/* Class = "NSMenuItem"; title = "Quit OpenKey"; ObjectID = "4sb-4s-VLi"; */
-"4sb-4s-VLi.title" = "Quit OpenKey";
+/* Class = "NSMenuItem"; title = "Quit OpenKeyNext"; ObjectID = "4sb-4s-VLi"; */
+"4sb-4s-VLi.title" = "Quit OpenKeyNext";
 
 /* Class = "NSMenuItem"; title = "Edit"; ObjectID = "5QF-Oa-p0T"; */
 "5QF-Oa-p0T.title" = "Edit";
@@ -53,8 +53,8 @@
 /* Class = "NSMenuItem"; title = "Copy Style"; ObjectID = "5Vv-lz-BsD"; */
 "5Vv-lz-BsD.title" = "Copy Style";
 
-/* Class = "NSMenuItem"; title = "About OpenKey"; ObjectID = "5kV-Vb-QxS"; */
-"5kV-Vb-QxS.title" = "About OpenKey";
+/* Class = "NSMenuItem"; title = "About OpenKeyNext"; ObjectID = "5kV-Vb-QxS"; */
+"5kV-Vb-QxS.title" = "About OpenKeyNext";
 
 /* Class = "NSTextFieldCell"; title = "Mai Vũ Tuyên © 2019"; ObjectID = "630-DT-XcR"; */
 "630-DT-XcR.title" = "Mai Vũ Tuyên © 2019";
@@ -110,8 +110,8 @@
 /* Class = "NSMenu"; title = "Help"; ObjectID = "F2S-fz-NVQ"; */
 "F2S-fz-NVQ.title" = "Help";
 
-/* Class = "NSMenuItem"; title = "OpenKey Help"; ObjectID = "FKE-Sm-Kum"; */
-"FKE-Sm-Kum.title" = "OpenKey Help";
+/* Class = "NSMenuItem"; title = "OpenKeyNext Help"; ObjectID = "FKE-Sm-Kum"; */
+"FKE-Sm-Kum.title" = "OpenKeyNext Help";
 
 /* Class = "NSMenuItem"; title = "Text"; ObjectID = "Fal-I4-PZk"; */
 "Fal-I4-PZk.title" = "Text";
@@ -194,8 +194,8 @@
 /* Class = "NSMenuItem"; title = "Baseline"; ObjectID = "OaQ-X3-Vso"; */
 "OaQ-X3-Vso.title" = "Baseline";
 
-/* Class = "NSMenuItem"; title = "Hide OpenKey"; ObjectID = "Olw-nP-bQN"; */
-"Olw-nP-bQN.title" = "Hide OpenKey";
+/* Class = "NSMenuItem"; title = "Hide OpenKeyNext"; ObjectID = "Olw-nP-bQN"; */
+"Olw-nP-bQN.title" = "Hide OpenKeyNext";
 
 /* Class = "NSMenuItem"; title = "Find Previous"; ObjectID = "OwM-mh-QMV"; */
 "OwM-mh-QMV.title" = "Find Previous";
@@ -443,8 +443,8 @@
 /* Class = "NSMenuItem"; title = "VNI"; ObjectID = "tv3-iD-nS9"; */
 "tv3-iD-nS9.title" = "VNI";
 
-/* Class = "NSMenu"; title = "OpenKey"; ObjectID = "uQy-DD-JDr"; */
-"uQy-DD-JDr.title" = "OpenKey";
+/* Class = "NSMenu"; title = "OpenKeyNext"; ObjectID = "uQy-DD-JDr"; */
+"uQy-DD-JDr.title" = "OpenKeyNext";
 
 /* Class = "NSMenuItem"; title = "Cut"; ObjectID = "uRl-iY-unG"; */
 "uRl-iY-unG.title" = "Cut";

@@ -13,6 +13,7 @@
 
 #define OPENKEY_REPO_URL @"https://github.com/thedv91/OpenKey"
 #define OPENKEY_RELEASES_URL @"https://github.com/thedv91/OpenKey/releases"
+#define ORIGINAL_OPENKEY_REPO_URL @"https://github.com/tuyenvm/OpenKey"
 
 typedef void (^CheckNewVersionCallback)(void);
 
