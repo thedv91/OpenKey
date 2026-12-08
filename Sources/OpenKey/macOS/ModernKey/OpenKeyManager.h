@@ -11,8 +11,8 @@
 
 #import <Cocoa/Cocoa.h>
 
-#define OPENKEY_REPO_URL @"https://github.com/thedv91/OpenKey"
-#define OPENKEY_RELEASES_URL @"https://github.com/thedv91/OpenKey/releases"
+#define OPENKEY_REPO_URL @"https://github.com/thedv91/OpenKeyNext"
+#define OPENKEY_RELEASES_URL @"https://github.com/thedv91/OpenKeyNext/releases"
 #define ORIGINAL_OPENKEY_REPO_URL @"https://github.com/tuyenvm/OpenKey"
 
 typedef void (^CheckNewVersionCallback)(void);

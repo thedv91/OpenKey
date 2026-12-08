@@ -2,8 +2,8 @@
 # OpenKeyNext
 **Bộ gõ tiếng Việt cho macOS, gõ xen tiếng Anh mà không cần chuyển chế độ.** Miễn phí, mã nguồn mở, dành cho macOS 13 trở lên.
 
-### [Tải bản mới nhất](https://github.com/thedv91/OpenKey/releases/latest) hoặc [cài bằng Homebrew](#cài-đặt)
-[![GitHub release](https://img.shields.io/github/v/release/thedv91/OpenKey.svg)](https://github.com/thedv91/OpenKey/releases/latest)
+### [Tải bản mới nhất](https://github.com/thedv91/OpenKeyNext/releases/latest) hoặc [cài bằng Homebrew](#cài-đặt)
+[![GitHub release](https://img.shields.io/github/v/release/thedv91/OpenKeyNext.svg)](https://github.com/thedv91/OpenKeyNext/releases/latest)
 
 ## Điểm nổi bật
 
@@ -46,7 +46,7 @@ Thoát OpenKey cũ, kéo `OpenKeyNext.app` vào Applications, rồi [cấp quy�
 
 Nếu đang dùng bản mang tên OpenKey của dự án này (2.1.0 trở về trước), hãy thoát rồi xoá `OpenKey.app` đó khỏi Applications trước khi mở `OpenKeyNext.app`. Hai app dùng chung một mã định danh: cài đặt và bảng gõ tắt vẫn còn nguyên, nhưng OpenKeyNext sẽ tự thoát nếu bản cũ còn đang chạy.
 
-> OpenKeyNext là bản chỉnh sửa từ [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey), không phải bản phát hành chính thức của tác giả gốc. Lỗi của bản này xin báo tại [thedv91/OpenKey](https://github.com/thedv91/OpenKey/issues).
+> OpenKeyNext là bản chỉnh sửa từ [OpenKey của Mai Vũ Tuyên](https://github.com/tuyenvm/OpenKey), không phải bản phát hành chính thức của tác giả gốc. Lỗi của bản này xin báo tại [thedv91/OpenKeyNext](https://github.com/thedv91/OpenKeyNext/issues).
 
 ## Giới thiệu
 OpenKeyNext dùng kỹ thuật `Backspace`, nên không có gạch chân dưới chữ đang gõ như bộ gõ mặc định của macOS.
@@ -103,12 +103,12 @@ Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tả
 - ...
 
 ## Cài đặt
-Tải bản OpenKeyNext mới nhất từ [đây](https://github.com/thedv91/OpenKey/releases/latest), mở file `dmg` ra rồi kéo thả `OpenKeyNext.app` vào thư mục `Applications`.
+Tải bản OpenKeyNext mới nhất từ [đây](https://github.com/thedv91/OpenKeyNext/releases/latest), mở file `dmg` ra rồi kéo thả `OpenKeyNext.app` vào thư mục `Applications`.
 
 Hoặc cài bằng Homebrew:
 ```bash
-brew tap thedv91/openkey https://github.com/thedv91/OpenKey
-brew install --cask thedv91/openkey/openkeynext
+brew tap thedv91/openkeynext https://github.com/thedv91/OpenKeyNext
+brew install --cask thedv91/openkeynext/openkeynext
 ```
 
 ## Note - Lưu ý:
