@@ -1,6 +1,6 @@
 cask "openkeynext" do
   version "1.0.0"
-  sha256 "f9ec303ee231116074772cbb2b19a9d18d6d827db7abf35727e9c3085cc093ef"
+  sha256 "d090c98a492274c4c20f6fd4288db130c03b7fa715a4d7c0a781a228f75eddad"
 
   url "https://github.com/thedv91/OpenKeyNext/releases/download/#{version}/OpenKeyNext#{version}.dmg"
   name "OpenKeyNext"
