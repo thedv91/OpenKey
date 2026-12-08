@@ -114,8 +114,5 @@ brew install --cask thedv91/openkeynext/openkeynext
 ## Note - Lưu ý:
 OpenKeyNext cần cấp quyền, vào *System Settings -> Privacy & Security -> Accessibility*, kích hoạt `OpenKeyNext.app`. Trên macOS 27, mục này có tên *Device Control and Data Access* (*Điều khiển thiết bị và truy cập dữ liệu*). **Không tắt nó khi đang dùng OpenKeyNext**.
 
-## Danh sách từ
-Danh sách từ tiếng Anh và âm tiết tiếng Việt lấy từ dữ liệu của [Gõ Nhanh](https://github.com/khaphanspace/gonhanh.org), giấy phép BSD 3-Clause.
-
 ## Tác giả gốc
 Mai Vũ Tuyên, [tuyenvm/OpenKey](https://github.com/tuyenvm/OpenKey).
