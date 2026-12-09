@@ -348,6 +348,66 @@ fn vietnamese_word_switches_from_english() {
 }
 
 #[test]
+fn switch_to_vietnamese_takes_the_vietnamese_words_before() {
+    let engine = &mut switching_engine();
+    expect_from_vietnamese(engine, "~duwx lieeuj ", "dữ liệu ", false);
+    expect_from_vietnamese(engine, "~Duwx  lieeuj,", "Dữ  liệu,", false);
+    expect_from_english(engine, "ys kieens ", "ý kiến ", false);
+    // past a word that reads the same in both languages
+    expect_from_vietnamese(engine, "~hoom nay ddi ", "hôm nay đi ", false);
+    expect_from_vietnamese(engine, "~nay lieeuj ", "nay liệu ", false);
+    expect_from_vietnamese(engine, "~hoom server ddi ", "hoom server đi ", false);
+    // as in Vietnamese mode: "car" gives "cả", but "is" stays English
+    expect_from_english(engine, "car nhaf ", "cả nhà ", false);
+    expect_from_english(engine, "ys is kieens ", "ys is kiến ", false);
+    // not past punctuation, nor into a name
+    for before in ["ys, ", "ys. ", "a.ys ", "YS ", "1ys "] {
+        expect_from_english(engine, &format!("{before}kieens "), &format!("{before}kiến "), false);
+    }
+    // nor into text typed before the switch to English, or before the cursor moved
+    expect_from_vietnamese(
+        engine,
+        "hello world server <ys kieens ",
+        "hello world serverys kiến ",
+        false,
+    );
+    expect_from_english(engine, "<ys kieens ", "ys kiến ", false);
+    expect_from_english(engine, "ys |kieens ", "ys kiến ", false);
+
+    // 30 keys fit, 31 do not
+    expect_from_vietnamese(
+        engine,
+        "~cos nay nay nay nay nay lieeuj ",
+        "có nay nay nay nay nay liệu ",
+        false,
+    );
+    expect_from_vietnamese(
+        engine,
+        "~cos  nay nay nay nay nay lieeuj ",
+        "cos  nay nay nay nay nay liệu ",
+        false,
+    );
+
+    // Backspace takes back all of them, and they stay English after that
+    expect_from_vietnamese(engine, "~duwx lieeuj <", "dữ liệu", false);
+    expect_from_vietnamese(engine, "~duwx lieeuj <<", "duwx lieeuj", true);
+    expect_from_vietnamese(engine, "~duwx lieeuj << nhes ", "duwx lieeuj nhé ", false);
+    // a word the user goes back into
+    expect_from_vietnamese(engine, "~hoaf lieeuj n<<<<<<<n ", "hoàn ", false);
+}
+
+/// The choice ends with the Vietnamese text typed after it.
+#[test]
+fn old_choice_of_language_keeps_no_english_word() {
+    let engine = &mut switching_engine();
+    type_keys_in(engine, true, "~vaang ");
+    for character in *b"vaang " {
+        engine.handle_english_key(character_to_key(character as u32).unwrap() as u16, 0, false);
+    }
+    assert_eq!(engine.hook.language_switch, SWITCH_TO_VIETNAMESE);
+}
+
+#[test]
 fn word_after_switch_to_vietnamese_can_be_edited() {
     let engine = &mut switching_engine();
     expect_from_english(engine, "hoaf <n ", "hoàn ", false);
@@ -417,17 +477,21 @@ fn three_english_words_switch_from_vietnamese() {
 fn first_word_after_the_hot_key_stays_english() {
     let engine = &mut switching_engine();
     expect_from_vietnamese(engine, "~gif ", "gif ", true);
-    expect_from_vietnamese(engine, "~ gif gif ", " gif gì ", false);
+    expect_from_vietnamese(engine, "~ gif gif ", " gì gì ", false);
     expect_from_vietnamese(engine, "hello world ~~server ", "hello world server ", false);
+    // a click does not end the choice
+    expect_from_vietnamese(engine, "~|truowngf ", "truowngf ", true);
 
-    // the same for a word with the engine turned off
+    // a word with the engine turned off stays, even before a Vietnamese one
     let engine = &mut switching_engine();
     type_keys_in(engine, true, "");
     engine.temp_off_engine(true);
-    for character in *b"gif " {
+    for character in *b"gif nhes " {
+        assert_eq!(engine.hook.language_switch, KEEP_LANGUAGE);
         engine.handle_english_key(character_to_key(character as u32).unwrap() as u16, 0, false);
     }
-    assert_eq!(engine.hook.language_switch, KEEP_LANGUAGE);
+    assert_eq!(engine.hook.language_switch, SWITCH_TO_VIETNAMESE);
+    assert_eq!(engine.hook.backspace_count, 4);
 }
 
 #[test]

@@ -83,7 +83,7 @@ struct ControlPanelView: View {
             Toggle("Tự khôi phục từ tiếng Anh", isOn: settings.binding(.restoreEnglishWord))
                 .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKeyNext trả lại các phím đã gõ.\nVí dụ: dât→data, ỏigin→origin. Từ trùng với chữ Việt thông dụng như been→bên thì giữ nguyên.\nTừ trùng với chữ Việt hiếm gặp như is→í thì ra tiếng Anh, bấm Backspace hai lần để lấy lại chữ Việt")
             Toggle("Tự chuyển Anh/Việt khi gõ", isOn: settings.binding(.autoSwitchLanguage))
-                .help("Đang ở chế độ tiếng Anh mà gõ một từ tiếng Việt thì OpenKeyNext sửa từ đó và chuyển sang tiếng Việt, ví dụ truowngf→trường. Bấm Backspace hai lần để lấy lại từ đã gõ và chế độ tiếng Anh.\nĐang ở chế độ tiếng Việt thì gõ ba từ tiếng Anh liền nhau mới chuyển.\nCần bật \"Tự khôi phục từ tiếng Anh\". Không dùng với kiểu gõ VNI và ứng dụng luôn gõ tiếng Anh")
+                .help("Đang ở chế độ tiếng Anh mà gõ một từ tiếng Việt thì OpenKeyNext sửa từ đó cùng các từ tiếng Việt liền trước và chuyển sang tiếng Việt, ví dụ truowngf→trường. Bấm Backspace hai lần để lấy lại những gì đã gõ và chế độ tiếng Anh.\nĐang ở chế độ tiếng Việt thì gõ ba từ tiếng Anh liền nhau mới chuyển.\nCần bật \"Tự khôi phục từ tiếng Anh\". Không dùng với kiểu gõ VNI và ứng dụng luôn gõ tiếng Anh")
                 .disabled(!settings.isOn(.restoreEnglishWord) || settings.inputType == AppInfo.inputTypes.firstIndex(of: "VNI"))
         } trailing: {
             Toggle("Kiểm tra chính tả", isOn: settings.binding(.checkSpelling))

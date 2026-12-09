@@ -220,7 +220,9 @@ extern int vRestoreEnglishWord;
 /**
  * 0: No; 1: Yes
  * Switch to Vietnamese when a word typed in English mode is Vietnamese (truowngf -> trường), and to
- * English after three English words in a row. Two Backspaces undo a switch to Vietnamese.
+ * English after three English words in a row. The Vietnamese words right before it, with only
+ * spaces between, are written in Vietnamese too, up to 30 keys in all (ys kieens -> ý kiến). Two
+ * Backspaces undo a switch to Vietnamese.
  * Needs vRestoreEnglishWord; does nothing with VNI
  */
 extern int vAutoSwitchLanguage;
@@ -323,7 +325,8 @@ void vEnglishMode(vKeyEventState state, Uint16 data, bool isCaps, bool otherCont
 void vEnglishKey(Uint16 data, Uint8 capsStatus, bool otherControlKey);
 
 /**
- * Call after the user switched the language. The next word typed in English mode stays as it is
+ * Call after the user switched the language. The next word typed in English mode stays as it is,
+ * unless a Vietnamese one follows
  */
 void vLanguageChosenByUser(void);
 

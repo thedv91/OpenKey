@@ -50,11 +50,14 @@ impl EnglishLine {
         self.keys.last().is_some_and(|&key| is_letter(key))
     }
 
-    /// The letters before the cursor, unless they are the end of something longer, such as a
-    /// path, a file name, a contraction or a code with digits.
-    pub fn last_word(&self) -> Option<&[u32]> {
-        let start = self
-            .keys
+    pub fn keys(&self) -> &[u32] {
+        &self.keys
+    }
+
+    /// The letters before `end`, unless they are the end of something longer, such as a path, a file
+    /// name, a contraction or a code with digits.
+    pub fn word_before(&self, end: usize) -> Option<&[u32]> {
+        let start = self.keys[..end]
             .iter()
             .rposition(|&key| !is_letter(key))
             .map_or(0, |index| index + 1);
@@ -65,6 +68,19 @@ impl EnglishLine {
                 Some(' ' | '"' | '(' | '[')
             ),
         };
-        is_whole.then_some(&self.keys[start..])
+        is_whole.then_some(&self.keys[start..end])
+    }
+
+    /// The word that only spaces separate from the one at `word_start`, and where it starts.
+    pub fn word_before_spaces(&self, word_start: usize) -> Option<(usize, &[u32])> {
+        let last_key = self.keys[..word_start]
+            .iter()
+            .rposition(|&key| key != KEY_SPACE as u32)?;
+        let end = last_key + 1;
+        if end == word_start || !is_letter(self.keys[last_key]) {
+            return None;
+        }
+        let word = self.word_before(end)?;
+        Some((end - word.len(), word))
     }
 }

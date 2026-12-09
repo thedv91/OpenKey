@@ -44,7 +44,7 @@ fn random_keys_stream() {
 
 #[test]
 fn language_switch_stream() {
-    expect_answers("switch", 0, 0x969e28fe54aa390e);
+    expect_answers("switch", 0, 0x8e289349c8c96f20);
 }
 
 #[test]

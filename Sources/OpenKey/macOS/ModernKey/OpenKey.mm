@@ -608,7 +608,6 @@ extern "C" {
                             if (vCodeTable == 2) //VNI
                                 InsertKeyLength(2);
                             _newCharString[_j++] = _newCharHi;
-                            _newCharSize++;
                         } else {
                             if (vCodeTable == 2) //VNI
                                 InsertKeyLength(1);
@@ -621,7 +620,6 @@ extern "C" {
                         InsertKeyLength(_newCharHi > 0 ? 2 : 1);
                         _newCharString[_j++] = _newChar;
                         if (_newCharHi > 0) {
-                            _newCharSize++;
                             _newCharString[_j++] = _unicodeCompoundMark[_newCharHi - 1];
                         }
                         
@@ -631,7 +629,6 @@ extern "C" {
         }
         
         if (!_willContinuteSending && (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) { //if is restore
-            _newCharSize++;
             _newCharString[_j++] = keyCodeToCharacter(getPressedKeyData());
             if (IS_DOUBLE_CODE(vCodeTable)) //Backspace takes this length back
                 InsertKeyLength(1);
@@ -642,15 +639,17 @@ extern "C" {
         
         _newEventDown = CGEventCreateKeyboardEvent(myEventSource, 0, true);
         _newEventUp = CGEventCreateKeyboardEvent(myEventSource, 0, false);
-        CGEventKeyboardSetUnicodeString(_newEventDown, _willContinuteSending ? 16 : _newCharSize - offset, _newCharString);
-        CGEventKeyboardSetUnicodeString(_newEventUp, _willContinuteSending ? 16 : _newCharSize - offset, _newCharString);
+        CGEventKeyboardSetUnicodeString(_newEventDown, _j, _newCharString);
+        CGEventKeyboardSetUnicodeString(_newEventUp, _j, _newCharString);
         CGEventTapPostEvent(_proxy, _newEventDown);
         CGEventTapPostEvent(_proxy, _newEventUp);
         CFRelease(_newEventDown);
         CFRelease(_newEventUp);
 
         if (_willContinuteSending) {
-            SendNewCharString(dataFromMacro, dataFromMacro ? _k : 16);
+            //_k is the next character to send: a chunk of 16 units can hold fewer characters, since
+            //VNI Windows and Unicode Compound need two units for some
+            SendNewCharString(dataFromMacro, dataFromMacro ? _k : pData->newCharCount - 1 - _k);
         }
     }
             

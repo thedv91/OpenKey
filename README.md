@@ -22,9 +22,9 @@ Thử với 1.000 từ tiếng Anh thông dụng nhất bằng kiểu gõ Telex,
 Khi chữ Việt hiếm gặp hơn hẳn, OpenKeyNext chọn từ tiếng Anh: `is` ra `is`, không ra `í`. Nếu bạn cần chữ `í`, bấm Backspace hai lần ngay sau đó: lần đầu xóa dấu cách, lần sau trả lại `í`.
 
 ### Tự chuyển Anh/Việt khi gõ
-Quên bật tiếng Việt? Gõ `truowngf` rồi bấm Space, OpenKeyNext sửa thành `trường` và chuyển sang tiếng Việt. Khi đang gõ tiếng Việt, OpenKeyNext chuyển sang tiếng Anh sau ba từ tiếng Anh liền nhau, nên câu có một hai từ tiếng Anh như "deploy lên server nhé" hay "pull request này" không làm đổi chế độ.
+Quên bật tiếng Việt? Gõ `truowngf` rồi bấm Space, OpenKeyNext sửa thành `trường` và chuyển sang tiếng Việt. Các từ tiếng Việt liền trước cũng được sửa theo: `ys kieens` ra `ý kiến`. Khi đang gõ tiếng Việt, OpenKeyNext chuyển sang tiếng Anh sau ba từ tiếng Anh liền nhau, nên câu có một hai từ tiếng Anh như "deploy lên server nhé" hay "pull request này" không làm đổi chế độ.
 
-Nếu OpenKeyNext chuyển nhầm sang tiếng Việt, bấm Backspace hai lần để lấy lại từ đã gõ và chế độ tiếng Anh. Từ đầu tiên sau khi bạn tự đổi chế độ luôn được giữ nguyên. Lệnh và tên biến lạ vẫn có thể bị nhận nhầm, nên hãy [khóa tiếng Anh](#khóa-tiếng-anh-cho-từng-ứng-dụng) cho Terminal và trình soạn code.
+Nếu OpenKeyNext chuyển nhầm sang tiếng Việt, bấm Backspace hai lần để lấy lại những gì đã gõ và chế độ tiếng Anh. Từ đầu tiên sau khi bạn tự đổi chế độ được giữ nguyên, trừ khi từ sau đó là tiếng Việt. Lệnh và tên biến lạ vẫn có thể bị nhận nhầm, nên hãy [khóa tiếng Anh](#khóa-tiếng-anh-cho-từng-ứng-dụng) cho Terminal và trình soạn code.
 
 ### Bấm Esc để lấy lại phím đã gõ
 Lỡ ra `ỏigin` khi muốn gõ `origin`? Bấm Esc trước khi gõ phím cách, OpenKeyNext trả lại đúng các phím bạn đã bấm.
@@ -88,7 +88,7 @@ Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tả
 - **Spelling check** (On/Off) - Kiểm tra chính tả.
 - **Restore key if invalid word** (on/off) - Phục hồi phím với từ sai.
 - **Tự khôi phục từ tiếng Anh** (On/Off) - Gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt thì OpenKeyNext trả lại các phím đã gõ: `dât` → `data`, `ỏigin` → `origin`. Từ trùng với chữ Việt thông dụng như `bên` (`been`) được giữ nguyên. Từ trùng với chữ Việt hiếm gặp như `í` (`is`) ra tiếng Anh, bấm Backspace hai lần để lấy lại chữ Việt.
-- **Tự chuyển Anh/Việt khi gõ** (On/Off) - Ở chế độ tiếng Anh, gõ xong một từ tiếng Việt thì OpenKeyNext sửa từ đó và chuyển sang tiếng Việt: `truowngf` → `trường`. Ở chế độ tiếng Việt, ba từ tiếng Anh liền nhau thì chuyển sang tiếng Anh. Từ chỉ có hai phím, từ dính với dấu `.` `-` `_` `/` hoặc chữ số, và từ kết thúc bằng Enter, được giữ nguyên.
+- **Tự chuyển Anh/Việt khi gõ** (On/Off) - Ở chế độ tiếng Anh, gõ xong một từ tiếng Việt thì OpenKeyNext sửa từ đó và chuyển sang tiếng Việt: `truowngf` → `trường`. Ở chế độ tiếng Việt, ba từ tiếng Anh liền nhau thì chuyển sang tiếng Anh. Từ chỉ có hai phím mà đứng một mình, từ dính với dấu `.` `-` `_` `/` hoặc chữ số, và từ kết thúc bằng Enter, được giữ nguyên.
 - **Khôi phục phím đã gõ bằng phím Esc** (On/Off) - Đang gõ dở một từ, bấm Esc để lấy lại đúng các phím đã gõ: `ỏigin` → `origin`. Lần bấm này ứng dụng không nhận được phím Esc.
 - **Run on startup** (On/Off) - Chạy cùng macOS.
 - **Gray menu bar icon** (On/Off) - Biểu tượng xám trên thanh menu phù hợp với chế độ Dark mode.
