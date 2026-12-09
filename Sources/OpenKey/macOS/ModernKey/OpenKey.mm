@@ -628,6 +628,8 @@ extern "C" {
         if (!_willContinuteSending && (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) { //if is restore
             _newCharSize++;
             _newCharString[_j++] = keyCodeToCharacter(getPressedKeyData());
+            if (IS_DOUBLE_CODE(vCodeTable)) //Backspace takes this length back
+                InsertKeyLength(1);
         }
         if (!_willContinuteSending && pData->code == vRestoreAndStartNewSession) {
             startNewSession();

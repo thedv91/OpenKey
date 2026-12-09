@@ -1,3 +1,7 @@
+The words marked "!" in EnglishWords.txt were chosen with the word counts of
+FrequencyWords (OpenSubtitles 2018) by Hermit Dave,
+https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0.
+
 EnglishWords.txt and VietnameseSyllables.txt are derived from the test data of
 Gõ Nhanh, https://github.com/khaphanspace/gonhanh.org, under this license:
 

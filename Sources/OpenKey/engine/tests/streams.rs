@@ -23,23 +23,23 @@ fn expect_answers(name: &str, faults: usize, final_hash: u64) {
 
 #[test]
 fn english_words_stream() {
-    expect_answers("english", 0, 0x0c54bf88486e8d40);
+    expect_answers("english", 0, 0xa03e153ce94e02a4);
 }
 
 #[test]
 fn vietnamese_syllables_stream() {
-    expect_answers("vietnamese", 0, 0x62e3bfeac251d30e);
+    expect_answers("vietnamese", 0, 0x093e91c3d16f3b3a);
 }
 
 #[test]
 fn sentences_stream() {
-    expect_answers("sentences", 0, 0x9aecfb48f27bfe00);
+    expect_answers("sentences", 0, 0xdd23e12995a24e13);
 }
 
 /// The faults are a quick end consonant typed as the 32nd character of a word.
 #[test]
 fn random_keys_stream() {
-    expect_answers("fuzz", 6, 0x5f928081dfb2e18f);
+    expect_answers("fuzz", 6, 0xfe95a8dc29c95004);
 }
 
 #[test]

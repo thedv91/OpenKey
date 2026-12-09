@@ -204,7 +204,7 @@ extern int vRestoreOnEsc;
 /**
  * 0: No; 1: Yes
  * Give an English word back when the word ends: dât -> data. Needs initEnglishWords and
- * initVietnameseSyllables
+ * initVietnameseSyllables. Two Backspaces bring back a Vietnamese word replaced by mistake: is -> í
  */
 extern int vRestoreEnglishWord;
 
@@ -326,7 +326,8 @@ extern const Uint16 _unicodeCompoundMark[5];
 
 /**
  * Load the lists: one entry per line. Until they are loaded no word is known.
- * English entries are lowercase a-z; a Vietnamese entry spells its syllable in ASCII: "^" follows
+ * English entries are lowercase a-z, with "!" after a word that wins over a Vietnamese syllable
+ * typed with the same keys (of! -> of, not ò); a Vietnamese entry spells its syllable in ASCII: "^" follows
  * a letter with a hat or đ, "+" follows ư, ơ and ă, and the number of the mark ends it (được -> d^u+o+c5)
  */
 void initEnglishWords(const char* pData, size_t size);

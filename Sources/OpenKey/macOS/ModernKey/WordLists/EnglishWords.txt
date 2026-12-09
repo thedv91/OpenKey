@@ -1035,7 +1035,7 @@ aims
 ainsi
 ainsworth
 ainu
-air
+air!
 airborne
 airbus
 aircraft
@@ -2538,7 +2538,7 @@ arjuna
 arkansas
 arlene
 arlington
-arm
+arm!
 arma
 armada
 armageddon
@@ -4426,7 +4426,7 @@ bess
 bessel
 bessemer
 bessie
-best
+best!
 bestial
 bestiality
 bestow
@@ -5157,7 +5157,7 @@ bookstore
 bookstores
 bool
 boolean
-boom
+boom!
 boomed
 boomer
 boomerang
@@ -5337,7 +5337,7 @@ bowling
 bowls
 bowman
 bows
-box
+box!
 boxed
 boxer
 boxers
@@ -6022,7 +6022,7 @@ burly
 burma
 burman
 burmese
-burn
+burn!
 burne
 burned
 burner
@@ -7539,7 +7539,7 @@ chesapeake
 cheshire
 chess
 chessboard
-chest
+chest!
 chested
 chester
 chesterfield
@@ -7738,7 +7738,7 @@ choroid
 choroidal
 chorus
 choruses
-chose
+chose!
 chosen
 choses
 chou
@@ -9900,7 +9900,7 @@ copper
 copperfield
 coppola
 copra
-cops
+cops!
 copse
 coptic
 copula
@@ -10089,7 +10089,7 @@ cosmopolitanism
 cosmos
 cossack
 cossacks
-cost
+cost!
 costa
 costal
 costello
@@ -11186,7 +11186,7 @@ davison
 davy
 dawes
 dawkins
-dawn
+dawn!
 dawned
 dawning
 dawns
@@ -11199,7 +11199,7 @@ daydream
 daydreaming
 daydreams
 daylight
-days
+days!
 daytime
 dayton
 daytona
@@ -12365,7 +12365,7 @@ did
 didactic
 diderot
 didier
-didn
+didn!
 dido
 didst
 die
@@ -13208,7 +13208,7 @@ docket
 docking
 docks
 dockyard
-docs
+docs!
 doctor
 doctoral
 doctorate
@@ -13835,7 +13835,7 @@ durst
 dusk
 dusky
 dusseldorf
-dust
+dust!
 dusted
 duster
 dustin
@@ -18399,9 +18399,9 @@ garth
 gartner
 garvey
 garvin
-gary
+gary!
 garza
-gas
+gas!
 gaseous
 gases
 gash
@@ -20183,7 +20183,7 @@ harlequin
 harley
 harlot
 harlow
-harm
+harm!
 harman
 harmed
 harmful
@@ -20256,7 +20256,7 @@ harvests
 harvey
 harwood
 haryana
-has
+has!
 hasan
 hasegawa
 hash
@@ -20690,7 +20690,7 @@ herding
 herds
 herdsman
 herdsmen
-here
+here!
 hereafter
 hereby
 hereditary
@@ -20730,7 +20730,7 @@ herndon
 hernia
 hernias
 herniation
-hero
+hero!
 herod
 herodotus
 heroes
@@ -20955,7 +20955,7 @@ hirsch
 hirschfeld
 hirschman
 hirst
-his
+his!
 hispanic
 hispanics
 hispaniola
@@ -21213,7 +21213,7 @@ hong
 hongkong
 honneur
 honolulu
-honor
+honor!
 honorable
 honorably
 honorary
@@ -21280,7 +21280,7 @@ horkheimer
 hormonal
 hormone
 hormones
-horn
+horn!
 hornblende
 horne
 horned
@@ -21333,7 +21333,7 @@ hospitalizations
 hospitalized
 hospitals
 hoss
-host
+host!
 hostage
 hostages
 hosted
@@ -21388,7 +21388,7 @@ hover
 hovered
 hovering
 hovers
-how
+how!
 howard
 howarth
 howe
@@ -21848,7 +21848,7 @@ idols
 idris
 idyll
 idyllic
-if
+if!
 igbo
 igitur
 iglesia
@@ -23773,7 +23773,7 @@ irvin
 irvine
 irving
 irwin
-is
+is!
 isaac
 isaacs
 isabel
@@ -24558,7 +24558,7 @@ keep
 keeper
 keepers
 keeping
-keeps
+keeps!
 kefauver
 kegan
 keil
@@ -25357,7 +25357,7 @@ launches
 launching
 laundering
 laundry
-laura
+laura!
 laureate
 laurel
 laurels
@@ -26079,7 +26079,7 @@ liposomes
 lipped
 lippincott
 lippmann
-lips
+lips!
 lipset
 lipstick
 lipton
@@ -26105,7 +26105,7 @@ lise
 lisle
 lisp
 liss
-list
+list!
 listed
 listen
 listened
@@ -26451,7 +26451,7 @@ lorries
 lorry
 lors
 lorsque
-lose
+lose!
 loser
 losers
 loses
@@ -27482,7 +27482,7 @@ marxian
 marxism
 marxist
 marxists
-mary
+mary!
 maryknoll
 maryland
 marys
@@ -29298,7 +29298,7 @@ moss
 mossbauer
 mosses
 mossy
-most
+most!
 mostly
 mosul
 mote
@@ -29640,7 +29640,7 @@ muss
 mussel
 mussels
 mussolini
-must
+must!
 mustache
 mustafa
 mustang
@@ -30604,7 +30604,7 @@ noonan
 noonday
 noose
 nope
-nor
+nor!
 nora
 noradrenaline
 noradrenergic
@@ -30761,7 +30761,7 @@ novitiate
 novo
 novosibirsk
 novum
-now
+now!
 nowadays
 nowak
 nowell
@@ -31129,7 +31129,7 @@ oesophagus
 oestrogen
 oeuvre
 oeuvres
-of
+of!
 off
 offence
 offences
@@ -37144,7 +37144,7 @@ refrigerated
 refrigeration
 refrigerator
 refrigerators
-refs
+refs!
 refueling
 refuge
 refugee
@@ -37823,7 +37823,7 @@ reserving
 reservists
 reservoir
 reservoirs
-reset
+reset!
 resetting
 resettled
 resettlement
@@ -38639,7 +38639,7 @@ rooftop
 rooftops
 rook
 rookie
-room
+room!
 rooming
 roommate
 roommates
@@ -38776,7 +38776,7 @@ roux
 rove
 rover
 roving
-row
+row!
 rowan
 rowdy
 rowe
@@ -38903,7 +38903,7 @@ runners
 running
 runny
 runoff
-runs
+runs!
 runtime
 runway
 runways
@@ -39996,7 +39996,7 @@ seducer
 seducing
 seduction
 seductive
-see
+see!
 seed
 seeded
 seeding
@@ -40017,7 +40017,7 @@ seemed
 seeming
 seemingly
 seems
-seen
+seen!
 seep
 seepage
 seeped
@@ -40173,7 +40173,7 @@ sensation
 sensational
 sensationalism
 sensations
-sense
+sense!
 sensed
 senseless
 senses
@@ -41689,7 +41689,7 @@ sodom
 sodomy
 soes
 soever
-sofa
+sofa!
 sofas
 sofia
 soft
@@ -41849,7 +41849,7 @@ sonoma
 sonora
 sonority
 sonorous
-sons
+sons!
 sont
 sontag
 sony
@@ -44548,7 +44548,7 @@ taxable
 taxation
 taxed
 taxes
-taxi
+taxi!
 taxing
 taxis
 taxon
@@ -44792,7 +44792,7 @@ terence
 teres
 teresa
 teri
-term
+term!
 terman
 terme
 termed
@@ -44813,7 +44813,7 @@ terminology
 terminus
 termite
 termites
-terms
+terms!
 tern
 ternary
 terns
@@ -44856,7 +44856,7 @@ tertullian
 tesla
 tess
 tessa
-test
+test!
 testa
 testable
 testament
@@ -45449,7 +45449,7 @@ tipo
 tipped
 tipperary
 tipping
-tips
+tips!
 tipsy
 tiptoe
 tiptoed
@@ -46351,7 +46351,7 @@ trunk
 trunks
 truss
 trusses
-trust
+trust!
 trusted
 trustee
 trustees
@@ -46492,7 +46492,7 @@ turks
 turku
 turmeric
 turmoil
-turn
+turn!
 turnaround
 turnbull
 turned
@@ -47587,8 +47587,8 @@ ursula
 urticaria
 uruguay
 uruguayan
-us
-usa
+us!
+usa!
 usability
 usable
 usaf
@@ -48295,9 +48295,9 @@ virtuoso
 virtuous
 virulence
 virulent
-virus
+virus!
 viruses
-visa
+visa!
 visage
 visas
 viscera
@@ -48708,7 +48708,7 @@ warts
 warwick
 warwickshire
 wary
-was
+was!
 wash
 washburn
 washed
@@ -48977,7 +48977,7 @@ wentworth
 wenzel
 wept
 werden
-were
+were!
 werewolf
 werk
 werke
@@ -49483,7 +49483,7 @@ womanly
 womb
 women
 womenfolk
-won
+won!
 wonder
 wondered
 wonderful

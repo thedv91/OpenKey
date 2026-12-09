@@ -14,12 +14,15 @@ Gõ `data` rồi bấm Space, bạn nhận được `data` chứ không phải `
 | --- | --- | --- |
 | `data` | dât | **data** |
 | `password` | pasword | **password** |
+| `origin` | ỏigin | **origin** |
 | `vieetj` | việt | **việt** |
 
-Thử với 1.000 từ tiếng Anh thông dụng nhất bằng kiểu gõ Telex, số từ bị gõ sai giảm từ 334 xuống 49. Những từ còn lại ra một chữ có nghĩa khác, như `this` ra `thí`, nên OpenKeyNext giữ nguyên. Với các từ đó, dùng phím Esc.
+Thử với 1.000 từ tiếng Anh thông dụng nhất bằng kiểu gõ Telex, số từ bị gõ sai giảm từ 334 xuống 21. Phần lớn từ còn lại ra một chữ Việt thông dụng, như `been` ra `bên`, nên OpenKeyNext giữ nguyên. Với các từ đó, dùng phím Esc.
+
+Khi chữ Việt hiếm gặp hơn hẳn, OpenKeyNext chọn từ tiếng Anh: `is` ra `is`, không ra `í`. Nếu bạn cần chữ `í`, bấm Backspace hai lần ngay sau đó: lần đầu xóa dấu cách, lần sau trả lại `í`.
 
 ### Bấm Esc để lấy lại phím đã gõ
-Lỡ ra `thí` khi muốn gõ `this`? Bấm Esc trước khi gõ phím cách, OpenKeyNext trả lại đúng các phím bạn đã bấm.
+Lỡ ra `ỏigin` khi muốn gõ `origin`? Bấm Esc trước khi gõ phím cách, OpenKeyNext trả lại đúng các phím bạn đã bấm.
 
 Bật hai tính năng trên trong *Bảng điều khiển*, tab *Bộ gõ*. Cả hai đều tắt sẵn khi mới cài.
 
@@ -79,8 +82,8 @@ Mã nguồn được mở công khai theo giấy phép GPL. Bạn có thể tả
 - **Grammar check** (On/Off) - Kiểm tra ngữ pháp.
 - **Spelling check** (On/Off) - Kiểm tra chính tả.
 - **Restore key if invalid word** (on/off) - Phục hồi phím với từ sai.
-- **Tự khôi phục từ tiếng Anh** (On/Off) - Gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt thì OpenKeyNext trả lại các phím đã gõ: `dât` → `data`, `pasword` → `password`. Từ trùng với tiếng Việt như `thí` (`this`) được giữ nguyên.
-- **Khôi phục phím đã gõ bằng phím Esc** (On/Off) - Đang gõ dở một từ, bấm Esc để lấy lại đúng các phím đã gõ: `thí` → `this`. Lần bấm này ứng dụng không nhận được phím Esc.
+- **Tự khôi phục từ tiếng Anh** (On/Off) - Gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt thì OpenKeyNext trả lại các phím đã gõ: `dât` → `data`, `ỏigin` → `origin`. Từ trùng với chữ Việt thông dụng như `bên` (`been`) được giữ nguyên. Từ trùng với chữ Việt hiếm gặp như `í` (`is`) ra tiếng Anh, bấm Backspace hai lần để lấy lại chữ Việt.
+- **Khôi phục phím đã gõ bằng phím Esc** (On/Off) - Đang gõ dở một từ, bấm Esc để lấy lại đúng các phím đã gõ: `ỏigin` → `origin`. Lần bấm này ứng dụng không nhận được phím Esc.
 - **Run on startup** (On/Off) - Chạy cùng macOS.
 - **Gray menu bar icon** (On/Off) - Biểu tượng xám trên thanh menu phù hợp với chế độ Dark mode.
 - **Switch input mode by shortcut key** - Đổi chế độ gõ bằng phím tắt tùy chọn.

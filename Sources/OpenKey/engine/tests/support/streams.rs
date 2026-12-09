@@ -176,8 +176,12 @@ fn syllable_keys(spelling: &str, vni: bool, trailing: bool) -> String {
     letters
 }
 
+/// The entries of a word list, without the "!" of an English word that wins over Vietnamese.
 fn words(list: &str) -> Vec<&str> {
-    list.lines().map(str::trim).filter(|word| !word.is_empty()).collect()
+    list.lines()
+        .map(|line| line.trim().trim_end_matches('!'))
+        .filter(|word| !word.is_empty())
+        .collect()
 }
 
 fn english(english_words: &str) -> String {

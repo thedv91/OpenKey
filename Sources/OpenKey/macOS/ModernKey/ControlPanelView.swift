@@ -81,7 +81,7 @@ struct ControlPanelView: View {
             Toggle("Tự ghi nhớ bảng mã theo ứng dụng", isOn: settings.binding(.rememberCode))
                 .help("OpenKeyNext sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKeyNext sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,...")
             Toggle("Tự khôi phục từ tiếng Anh", isOn: settings.binding(.restoreEnglishWord))
-                .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKeyNext trả lại các phím đã gõ.\nVí dụ: dât→data, pasword→password. Từ trùng với tiếng Việt như this→thí thì giữ nguyên")
+                .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKeyNext trả lại các phím đã gõ.\nVí dụ: dât→data, ỏigin→origin. Từ trùng với chữ Việt thông dụng như been→bên thì giữ nguyên.\nTừ trùng với chữ Việt hiếm gặp như is→í thì ra tiếng Anh, bấm Backspace hai lần để lấy lại chữ Việt")
         } trailing: {
             Toggle("Kiểm tra chính tả", isOn: settings.binding(.checkSpelling))
                 .help("Tính năng kiểm tra chính tả tương đối, hạn chế gõ sai từ")
@@ -97,7 +97,7 @@ struct ControlPanelView: View {
             Toggle("Tạm tắt OpenKeyNext bằng phím ⌘", isOn: settings.binding(.tempOffOpenKey))
                 .help("Bằng cách bấm phím Command, OpenKeyNext sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới.")
             Toggle("Khôi phục phím đã gõ bằng phím Esc", isOn: settings.binding(.restoreOnEsc))
-                .help("Bấm Esc khi đang gõ dở một từ để lấy lại đúng các phím đã gõ, ví dụ thí→this. Lần bấm này ứng dụng không nhận được phím Esc, nên người dùng Vim phải bấm thêm lần nữa")
+                .help("Bấm Esc khi đang gõ dở một từ để lấy lại đúng các phím đã gõ, ví dụ ỏigin→origin. Lần bấm này ứng dụng không nhận được phím Esc, nên người dùng Vim phải bấm thêm lần nữa")
         } footer: {
             Toggle("Tắt tiếng Việt khi bộ gõ hệ thống khác tiếng Anh", isOn: settings.binding(.otherLanguage))
                 .help("OpenKeyNext sẽ tự động tắt gõ tiếng Việt khi bộ gõ hệ thống không phải là tiếng Anh.")

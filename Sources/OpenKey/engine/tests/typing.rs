@@ -2,8 +2,8 @@
 
 mod support;
 
-use openkey_engine::engine::{DO_NOTHING, Engine, INPUT_VNI, KeyEvent, KeyEventState};
-use openkey_engine::keys::KEY_TAB;
+use openkey_engine::engine::{DO_NOTHING, Engine, INPUT_VNI, KeyEvent, KeyEventState, RESTORE_AND_START_NEW_SESSION};
+use openkey_engine::keys::{KEY_DELETE, KEY_RETURN, KEY_TAB};
 use support::typing::{engine, expect, expect_escape, starting_options, type_keys};
 
 fn engine_with_word_lists() -> Engine {
@@ -148,6 +148,13 @@ fn english_words() {
     expect(engine, "this too ", "thí tô ");
     expect(engine, "aas aa ddc ", "ấ â đc ");
     expect(engine, "hoaf hoafn ", "hòa hoàn ");
+    // unless it is far rarer than the English word
+    expect(engine, "of is was how test, TEST.", "of is was how test, TEST.");
+    // the same syllable from keys that are not the marked word
+    expect(engine, "list lits ", "list lít ");
+    expect(engine, "these did been car there as rest ", "thế đi bên cả thể á rét ");
+    // symbols on the number row end a word too
+    expect(engine, "origin! (data) test@", "origin! (data) test@");
     // "of" typed as "off" on purpose
     expect(engine, "off ", "of ");
     expect(engine, "passs ", "pass ");
@@ -158,6 +165,63 @@ fn english_words() {
     type_keys(engine, "data");
     engine.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, KEY_TAB, 0, true);
     assert_eq!(engine.hook.code, DO_NOTHING, "Command + Tab reaches the app unchanged");
+}
+
+#[test]
+fn backspace_undoes_a_guessed_english_word() {
+    let engine = &mut engine_with_word_lists();
+    engine.options.restore_english_word = 1;
+    // the first Backspace takes the key that ended the word
+    expect(engine, "is <", "is");
+    expect(engine, "is <, ", "is, ");
+    // the second one brings the Vietnamese word back, and it stays
+    expect(engine, "is <<", "í");
+    expect(engine, "a is << b ", "a í b ");
+    expect(engine, "a is,<<, b ", "a í, b ");
+    expect(engine, "a test!<<!", "a tét!");
+    expect(engine, "List <<", "Lít");
+    expect(engine, "see <<s ", "sế ");
+    expect(engine, "is <<< b ", " b ");
+    // only for that word
+    expect(engine, "is << is ", "í is ");
+    // any other key in between ends the chance
+    expect(engine, "is  <<<", "i");
+    expect(engine, "is <t<<", "i");
+    expect(engine, "is |<<", "i");
+    // "dât" is no word to go back to
+    expect(engine, "data <<e ", "date ");
+
+    // the app starts a new session when the language changes
+    for keys in ["is ", "is,"] {
+        type_keys(engine, keys);
+        engine.start_new_session();
+        for _ in 0..2 {
+            engine.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, KEY_DELETE, 0, false);
+            assert_eq!(
+                engine.hook.code, DO_NOTHING,
+                "Backspace after {keys:?} and a language change"
+            );
+        }
+    }
+
+    // after Return the cursor is on another line
+    type_keys(engine, "is");
+    engine.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, KEY_RETURN, 0, false);
+    assert_eq!(engine.hook.code, RESTORE_AND_START_NEW_SESSION);
+    engine.start_new_session();
+    for _ in 0..2 {
+        engine.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, KEY_DELETE, 0, false);
+        assert_eq!(engine.hook.code, DO_NOTHING, "Backspace after Return");
+    }
+
+    engine.options.restore_on_esc = 1;
+    expect(engine, "is <<^", "is");
+}
+
+#[test]
+fn horn_typed_after_a_mark_keeps_the_character_before_the_word() {
+    let engine = &mut engine();
+    expect(engine, "ab isw", "ab iứ");
 }
 
 #[test]
@@ -190,6 +254,12 @@ fn macros() {
     engine.options.restore_on_esc = 1;
     engine.macros.add(b"as", b"alias", 0);
     expect(engine, "as^ ", "alias ");
+    // a word taken back from English is the shortcut again, not only the letters typed after it
+    engine.options.restore_english_word = 1;
+    engine.macros.add(b"t", b"tea", 0);
+    engine.macros.add("ít".as_bytes(), b"few", 0);
+    expect(engine, "is <<t ", "few ");
+    expect(engine, "is,<<t ", "few ");
     // the keys of a shortcut are not the keys of the text that replaced it
     expect_escape(engine, "ko <^", true);
 }

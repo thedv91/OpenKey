@@ -102,6 +102,27 @@ struct TypedKey {
 /// A mark can move to another vowel while the word grows, so mark keys have no fixed character.
 const MARK_CHAR_INDEX: u8 = 0xFF;
 
+/// Whether Backspace brings back the Vietnamese word that an English one replaced. The first
+/// Backspace takes the space or punctuation that ended the word, the second one undoes. Any other
+/// key, a click or a new session in between ends the chance.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum RestoreUndo {
+    Unavailable,
+    /// The app has yet to start the new session of [`RESTORE_AND_START_NEW_SESSION`], which must
+    /// not end the chance.
+    AwaitsNewSession,
+    OnSecondBackspace,
+    OnNextBackspace,
+}
+
+/// A Vietnamese word and the keys that typed it. The typing history holds the English word that
+/// is on the screen, and no keys.
+struct ReplacedWord {
+    characters: [u32; MAX_BUFF],
+    length: u8,
+    typed_keys: Vec<TypedKey>,
+}
+
 #[rustfmt::skip]
 const CHAR_KEY_CODE: u128 = key_set(&[
     KEY_BACKQUOTE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS,
@@ -265,6 +286,11 @@ pub struct Engine {
     has_all_typed_keys: bool,
     /// Keep the rest of the word as typed.
     is_restored_by_esc: bool,
+    /// The user took this word back from English: do not replace it again.
+    is_kept_vietnamese: bool,
+    restore_undo: RestoreUndo,
+    /// The word `restore_undo` brings back.
+    replaced_word: ReplacedWord,
 
     temp_disable_key: bool,
     is_correct: bool,
@@ -314,6 +340,13 @@ impl Engine {
             typed_keys: Vec::new(),
             has_all_typed_keys: true,
             is_restored_by_esc: false,
+            is_kept_vietnamese: false,
+            restore_undo: RestoreUndo::Unavailable,
+            replaced_word: ReplacedWord {
+                characters: [0; MAX_BUFF],
+                length: 0,
+                typed_keys: Vec::new(),
+            },
             temp_disable_key: false,
             is_correct: false,
             is_changed: false,
@@ -337,6 +370,7 @@ impl Engine {
     pub fn init(&mut self) {
         self.index = 0;
         self.clear_typed_keys();
+        self.restore_undo = RestoreUndo::Unavailable;
         self.use_spell_checking_before = self.options.check_spelling != 0;
         self.typing_states.clear();
         self.long_word_helper.clear();
@@ -737,6 +771,7 @@ impl Engine {
         self.typed_keys.clear();
         self.has_all_typed_keys = true;
         self.is_restored_by_esc = false;
+        self.is_kept_vietnamese = false;
     }
 
     fn has_mark(&self) -> bool {
@@ -906,6 +941,10 @@ impl Engine {
         self.has_handled_macro = false;
         self.has_handle_quick_consonant = false;
         self.long_word_helper.clear();
+        self.restore_undo = match self.restore_undo {
+            RestoreUndo::AwaitsNewSession => RestoreUndo::OnSecondBackspace,
+            _ => RestoreUndo::Unavailable,
+        };
     }
 
     /// Clears `is_correct` when the end of the word is not `pattern`.
@@ -1617,9 +1656,10 @@ impl Engine {
 
     /// Restores when the typed keys spell an English word, and the word they turned into is
     /// neither a Vietnamese syllable ("thí" from "this") nor an English word the user got by
-    /// doubling a key on purpose ("of" from "off").
+    /// doubling a key on purpose ("of" from "off"). An English word far more common than the
+    /// syllable is restored too ("is", not "í"), and Backspace can undo that guess.
     fn check_restore_english_word(&mut self, handle_code: u8) -> bool {
-        if !self.is_word_different_from_typed_keys() {
+        if self.is_kept_vietnamese || !self.is_word_different_from_typed_keys() {
             return false;
         }
 
@@ -1632,15 +1672,57 @@ impl Engine {
         if !self.words.is_english_word(&self.word_letters) {
             return false;
         }
+        let wins_over_vietnamese = self.words.is_english_over_vietnamese(&self.word_letters);
 
         self.word_letters.clear();
         write_spelling(&self.typing_word[..self.index as usize], &mut self.word_letters);
-        if self.words.is_english_word(&self.word_letters) || self.words.is_vietnamese_syllable(&self.word_letters) {
+        if self.words.is_english_word(&self.word_letters) {
             return false;
+        }
+        if self.words.is_vietnamese_syllable(&self.word_letters) {
+            if !wins_over_vietnamese {
+                return false;
+            }
+            self.allow_restore_undo(handle_code);
         }
 
         self.restore_typed_keys(handle_code);
         true
+    }
+
+    /// Call before the English word replaces the current one.
+    fn allow_restore_undo(&mut self, handle_code: u8) {
+        self.replaced_word.characters = self.typing_word;
+        self.replaced_word.length = self.index;
+        self.replaced_word.typed_keys.clone_from(&self.typed_keys);
+        self.restore_undo = if handle_code == RESTORE_AND_START_NEW_SESSION {
+            RestoreUndo::AwaitsNewSession
+        } else {
+            RestoreUndo::OnSecondBackspace
+        };
+    }
+
+    /// Replaces the English word before the cursor by the Vietnamese word it came from.
+    fn undo_restore(&mut self) {
+        let english_length = self.index;
+        self.clear_typed_keys();
+        self.typing_word = self.replaced_word.characters;
+        self.index = self.replaced_word.length;
+        self.typed_keys.clone_from(&self.replaced_word.typed_keys);
+        self.is_kept_vietnamese = true;
+        // it was a valid syllable, so it takes marks again
+        self.temp_disable_key = false;
+        if self.options.use_macro != 0 {
+            self.hook.macro_key.clear();
+            self.hook
+                .macro_key
+                .extend_from_slice(&self.typing_word[..self.index as usize]);
+        }
+
+        self.send_word_from(0);
+        self.hook.code = WILL_PROCESS;
+        self.hook.backspace_count = english_length;
+        self.hook.ext_code = EXT_NORMAL_KEY;
     }
 
     fn check_restore_on_esc(&mut self) -> bool {
@@ -1677,6 +1759,7 @@ impl Engine {
     /// Lets the keys through unchanged until the word ends.
     pub fn temp_off_engine(&mut self, off: bool) {
         self.will_temp_off_engine = off;
+        self.restore_undo = RestoreUndo::Unavailable;
     }
 
     /// Expands a quick consonant at the start (f to ph) and at the end (g to ng) of the word.
@@ -1756,6 +1839,7 @@ impl Engine {
     /// Handles a key while the app types English: only the macros work.
     pub fn english_mode(&mut self, state: KeyEventState, data: u16, is_caps: bool, other_control_key: bool) {
         self.hook.code = DO_NOTHING;
+        self.restore_undo = RestoreUndo::Unavailable;
         if state == KeyEventState::MouseDown || (other_control_key && !is_caps) {
             self.hook.macro_key.clear();
             self.will_temp_off_engine = false;
@@ -1788,6 +1872,13 @@ impl Engine {
     ) {
         self.is_caps = caps_status == 1 || caps_status == 2;
 
+        let is_backspace = event == KeyEvent::Keyboard && data == KEY_DELETE && !other_control_key;
+        let restore_undo = std::mem::replace(&mut self.restore_undo, RestoreUndo::Unavailable);
+        if is_backspace && restore_undo == RestoreUndo::OnNextBackspace {
+            self.undo_restore();
+            return;
+        }
+
         // this Esc only undoes the word, the app never sees it
         if self.options.restore_on_esc != 0
             && event == KeyEvent::Keyboard
@@ -1808,6 +1899,9 @@ impl Engine {
             self.handle_space();
         } else if data == KEY_DELETE {
             self.handle_delete();
+            if restore_undo == RestoreUndo::OnSecondBackspace {
+                self.restore_undo = RestoreUndo::OnNextBackspace;
+            }
         } else {
             self.handle_letter(data);
         }
@@ -1819,7 +1913,9 @@ impl Engine {
         self.hook.new_char_count = 0;
         self.hook.ext_code = EXT_WORD_BREAK;
 
-        let is_keyboard_break = event == KeyEvent::Keyboard && is_break_key(data);
+        // "!" or ")" ends a word like a comma does, but Command + 1 is a shortcut
+        let is_number_row_symbol = is_number_key(data) && self.is_caps && !other_control_key;
+        let is_keyboard_break = event == KeyEvent::Keyboard && (is_break_key(data) || is_number_row_symbol);
         if self.options.use_macro != 0 && is_macro_break_code(data) && !self.has_handled_macro && self.find_macro() {
             self.replace_with_macro();
             self.has_handled_macro = true;
@@ -1849,6 +1945,7 @@ impl Engine {
             // the cursor may be anywhere now: forget the line
             self.special_char.clear();
             self.typing_states.clear();
+            self.restore_undo = RestoreUndo::Unavailable;
         } else {
             if self.space_count > 0 {
                 self.typing_states
@@ -2015,7 +2112,9 @@ impl Engine {
         }
 
         if self.options.free_mark == 0 && !self.is_key_d(data) {
-            if self.hook.code == DO_NOTHING {
+            // a character this key added is not on the screen yet: deleting it too would take the
+            // character before the word
+            if self.hook.code == DO_NOTHING || self.index > previous_index {
                 self.check_grammar(-1);
             } else {
                 self.check_grammar(0);

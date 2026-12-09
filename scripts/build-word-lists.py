@@ -28,6 +28,21 @@ MODERN_WORDS = set(
     smartphones spotify tiktok twitter usa webhook webhooks wordpress wow yaml youtube
     """.split()
 )
+# Their keys also type a Vietnamese syllable ("is" is "í"), and the English word wins. The list
+# marks them with "!", which load_english_words() in engine/src/english_words.rs reads. In film
+# subtitles the syllable is used less than 12 times per million words, the English word at least
+# 20 times and 10 times as often. Syllables that everyday text uses more than subtitles do are
+# left out: "ốp" (oops), "mâm" (mama),
+# "rét" (rest), "trê" (tree).
+WORDS_OVER_VIETNAMESE = set(
+    """
+    air arm best boom box burn chest chose cops cost dawn days didn dust gary gas harm has here hero
+    his honor horn how if is keeps laura lips list lose mary most must nor now of room row runs
+    see seen sense sons taxi terms test trust turn us was were won
+    """.split()
+)
+# Computing terms and loanwords that Vietnamese text uses more than film subtitles do
+WORDS_OVER_VIETNAMESE |= set("docs host refs reset sofa term tips usa virus visa".split())
 # Letters typed alone, as when spelling a word out: ă â ê ô ơ ư đ ấ
 SINGLE_LETTERS = {"a+", "a^", "e^", "o^", "o+", "u+", "d^", "a^1"}
 
@@ -68,8 +83,12 @@ def main():
     # A syllable without tone or mark is plain ASCII, which typing cannot have changed
     syllables = {s for s in syllables if re.fullmatch(r"[a-z^+]+[1-5]?", s) and re.search(r"[\^+1-5]", s)}
 
+    english_words = MODERN_WORDS.union(english[:ENGLISH_WORD_COUNT])
+    if not WORDS_OVER_VIETNAMESE <= english_words:
+        sys.exit(f"not in the English list: {sorted(WORDS_OVER_VIETNAMESE - english_words)}")
+
     for name, words in (
-        ("EnglishWords.txt", MODERN_WORDS.union(english[:ENGLISH_WORD_COUNT])),
+        ("EnglishWords.txt", {w + "!" if w in WORDS_OVER_VIETNAMESE else w for w in english_words}),
         ("VietnameseSyllables.txt", syllables | SINGLE_LETTERS),
     ):
         (OUTPUT / name).write_text("\n".join(sorted(words)) + "\n", encoding="ascii")

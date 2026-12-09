@@ -8,18 +8,24 @@ use std::collections::HashSet;
 #[derive(Default)]
 pub struct WordLists {
     english_words: HashSet<Box<[u8]>>,
+    /// The English words given back even when their keys also type a Vietnamese syllable.
+    english_over_vietnamese: HashSet<Box<[u8]>>,
     vietnamese_syllables: HashSet<Box<[u8]>>,
 }
 
-fn read_lines(data: &[u8]) -> HashSet<Box<[u8]>> {
-    let lines = || {
-        data.split(|&byte| byte == b'\n' || byte == b'\r')
-            .filter(|line| !line.is_empty())
-    };
+/// Follows an English word of the list that wins over a Vietnamese syllable.
+const OVER_VIETNAMESE_MARK: &[u8] = b"!";
+
+fn lines(data: &[u8]) -> impl Iterator<Item = &[u8]> + Clone {
+    data.split(|&byte| byte == b'\n' || byte == b'\r')
+        .filter(|line| !line.is_empty())
+}
+
+fn word_set<'a>(words: impl Iterator<Item = &'a [u8]> + Clone) -> HashSet<Box<[u8]>> {
     // Sized before it is filled: a set that grows as it fills frees each table it outgrows, and
     // the app keeps those pages.
-    let mut set = HashSet::with_capacity(lines().count());
-    set.extend(lines().map(Box::from));
+    let mut set = HashSet::with_capacity(words.clone().count());
+    set.extend(words.map(Box::from));
     set
 }
 
@@ -28,18 +34,25 @@ impl WordLists {
         Self::default()
     }
 
-    /// One word per line, lowercase a-z.
+    /// One word per line, lowercase a-z. "!" after a word makes it win over a Vietnamese
+    /// syllable typed with the same keys: "of!" gives "of", not "ò".
     pub fn load_english_words(&mut self, data: &[u8]) {
-        self.english_words = read_lines(data);
+        let marked_words = lines(data).filter_map(|line| line.strip_suffix(OVER_VIETNAMESE_MARK));
+        self.english_over_vietnamese = word_set(marked_words);
+        self.english_words = word_set(lines(data).map(|line| line.strip_suffix(OVER_VIETNAMESE_MARK).unwrap_or(line)));
     }
 
     /// One syllable per line, in the spelling of [`write_spelling`].
     pub fn load_vietnamese_syllables(&mut self, data: &[u8]) {
-        self.vietnamese_syllables = read_lines(data);
+        self.vietnamese_syllables = word_set(lines(data));
     }
 
     pub fn is_english_word(&self, letters: &[u8]) -> bool {
         self.english_words.contains(letters)
+    }
+
+    pub fn is_english_over_vietnamese(&self, letters: &[u8]) -> bool {
+        self.english_over_vietnamese.contains(letters)
     }
 
     pub fn is_vietnamese_syllable(&self, spelling: &[u8]) -> bool {
