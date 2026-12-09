@@ -28,6 +28,15 @@ MODERN_WORDS = set(
     smartphones spotify tiktok twitter usa webhook webhooks wordpress wow yaml youtube
     """.split()
 )
+# Code and shell words whose keys type a syllable. Without them the automatic language switch would
+# turn "tar" into "tả". "gif" and "buf" are left out: they are how people type "gì" and "bù".
+CODE_WORDS = set("bufs chown def deps dir dirs mongo os ref tar uri usr var vars".split())
+# Rare or foreign entries that are how people type a common syllable: của, cám, chỉ, còn. In the
+# list, they would keep the automatic language switch from reading that syllable. In film subtitles
+# each is used less than 2 times per million words, its syllable at least 79 times.
+SYLLABLES_NOT_ENGLISH = set(
+    "bajo cams casi chir conf cura gaya haji mays mons sachs seeps soong tama tiene toms tris".split()
+)
 # Their keys also type a Vietnamese syllable ("is" is "í"), and the English word wins. The list
 # marks them with "!", which load_english_words() in engine/src/english_words.rs reads. In film
 # subtitles the syllable is used less than 12 times per million words, the English word at least
@@ -83,7 +92,7 @@ def main():
     # A syllable without tone or mark is plain ASCII, which typing cannot have changed
     syllables = {s for s in syllables if re.fullmatch(r"[a-z^+]+[1-5]?", s) and re.search(r"[\^+1-5]", s)}
 
-    english_words = MODERN_WORDS.union(english[:ENGLISH_WORD_COUNT])
+    english_words = MODERN_WORDS.union(CODE_WORDS, english[:ENGLISH_WORD_COUNT]) - SYLLABLES_NOT_ENGLISH
     if not WORDS_OVER_VIETNAMESE <= english_words:
         sys.exit(f"not in the English list: {sorted(WORDS_OVER_VIETNAMESE - english_words)}")
 

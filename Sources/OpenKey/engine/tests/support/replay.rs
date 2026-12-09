@@ -8,6 +8,8 @@
 //!   K key caps other       key down
 //!   M                      mouse down
 //!   E state key caps other key in English mode
+//!   Q key caps other       key in English mode, for the automatic language switch
+//!   J                      the user switched the language
 //!   N                      start a new word
 //!   S | T | F flag         spell checking setting changed | off for this word | engine off for this word
 //!   O option value         change a setting, by its position in `set_option`
@@ -25,7 +27,7 @@
 //!   Z                      forget everything typed, as after a fault
 
 use openkey_engine::convert_tool::ConvertOptions;
-use openkey_engine::engine::{Engine, KeyEvent, KeyEventState, RESTORE_AND_START_NEW_SESSION};
+use openkey_engine::engine::{Engine, KEEP_LANGUAGE, KeyEvent, KeyEventState, RESTORE_AND_START_NEW_SESSION};
 use openkey_engine::smart_switch::SmartSwitch;
 use std::fmt::Write;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -129,6 +131,9 @@ impl Replayer {
             self.mix(data);
         }
         self.mix(self.engine.options.check_spelling as u32);
+        if hook.language_switch != KEEP_LANGUAGE {
+            self.mix(hook.language_switch as u32);
+        }
     }
 
     fn set_option(&mut self, option: usize, value: i32) {
@@ -149,6 +154,7 @@ impl Replayer {
             12 => &mut options.quick_end_consonant,
             13 => &mut options.restore_on_esc,
             14 => &mut options.restore_english_word,
+            15 => &mut options.auto_switch_language,
             _ => panic!("unknown option {option}"),
         };
         *slot = value;
@@ -186,6 +192,10 @@ impl Replayer {
                 };
                 self.engine.english_mode(state, number(2) as u16, flag(3), flag(4));
             }
+            "Q" => self
+                .engine
+                .handle_english_key(number(1) as u16, number(2) as u8, flag(3)),
+            "J" => self.engine.language_chosen_by_user(),
             "N" => self.engine.start_new_session(),
             "S" => self.engine.set_check_spelling(),
             "T" => self.engine.temp_off_spell_checking(),

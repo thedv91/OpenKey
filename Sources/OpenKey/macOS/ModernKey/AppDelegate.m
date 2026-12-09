@@ -223,6 +223,7 @@ extern bool convertToolDontAlertWhenCompleted;
     vTempOffOpenKey = 0;[[NSUserDefaults standardUserDefaults] setInteger:vTempOffOpenKey forKey:@"vTempOffOpenKey"];
     vRestoreOnEsc = 0;[[NSUserDefaults standardUserDefaults] setInteger:vRestoreOnEsc forKey:@"vRestoreOnEsc"];
     vRestoreEnglishWord = 0;[[NSUserDefaults standardUserDefaults] setInteger:vRestoreEnglishWord forKey:@"vRestoreEnglishWord"];
+    vAutoSwitchLanguage = 0;[[NSUserDefaults standardUserDefaults] setInteger:vAutoSwitchLanguage forKey:@"vAutoSwitchLanguage"];
     vShowIconOnDock = 0;[[NSUserDefaults standardUserDefaults] setInteger:vShowIconOnDock forKey:@"vShowIconOnDock"];
     vFixChromiumBrowser = 0;[[NSUserDefaults standardUserDefaults] setInteger:vFixChromiumBrowser forKey:@"vFixChromiumBrowser"];
     vPerformLayoutCompat = 0;[[NSUserDefaults standardUserDefaults] setInteger:vPerformLayoutCompat forKey:@"vPerformLayoutCompat"];

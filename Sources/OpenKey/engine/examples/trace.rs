@@ -4,7 +4,7 @@
 //!   trace gen NAME WORD_LIST_FOLDER STREAM
 //!   trace run WORD_LIST_FOLDER STREAM OUTPUT [FROM TO]
 //!
-//! NAME is english, vietnamese, sentences, fuzz or api. `run` writes OUTPUT.checkpoints (a hash
+//! NAME is english, vietnamese, sentences, fuzz, switch or api. `run` writes OUTPUT.checkpoints (a hash
 //! every 1024 commands, to find where two builds part), OUTPUT.faults and
 //! OUTPUT.app-view (the hash tests/c/replay.c must end with), and prints one line for every
 //! command from FROM up to TO. With TRACE_PANICS set it prints why a command failed.

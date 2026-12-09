@@ -3,6 +3,7 @@
 //! The engine never touches the screen. For every key it fills [`HookState`], which tells the app
 //! how many characters to delete and which ones to type instead.
 
+use crate::english_line::{EnglishLine, is_letter};
 use crate::english_words::{WordLists, write_spelling};
 use crate::keys::*;
 use crate::macros::Macros;
@@ -45,6 +46,19 @@ pub const INPUT_VNI: i32 = 1;
 pub const INPUT_SIMPLE_TELEX_1: i32 = 2;
 pub const INPUT_SIMPLE_TELEX_2: i32 = 3;
 
+/// Values of [`HookState::language_switch`].
+pub const KEEP_LANGUAGE: u8 = 0;
+pub const SWITCH_TO_ENGLISH: u8 = 1;
+pub const SWITCH_TO_VIETNAMESE: u8 = 2;
+
+/// One or two English words in a Vietnamese sentence ("deploy lên server", "pull request này") are
+/// not a change of language. A switch there costs the word that ends the message: English mode
+/// leaves a word before "." or Return as it was typed.
+const ENGLISH_WORDS_BEFORE_SWITCH: u8 = 3;
+
+/// Two keys are more often a command or an abbreviation (dd, ur) than a Vietnamese word.
+const MIN_KEYS_TO_SWITCH: usize = 3;
+
 /// The engine's answer to one key.
 #[derive(Clone, Debug)]
 pub struct HookState {
@@ -58,6 +72,8 @@ pub struct HookState {
     pub macro_key: Vec<u32>,
     /// The text of the macro to type when `code` is [`REPLACE_MACRO`].
     pub macro_data: Vec<u32>,
+    /// The language the app types in from the next key on.
+    pub language_switch: u8,
 }
 
 /// The settings the engine reads. A value other than 0 turns a switch on.
@@ -78,6 +94,9 @@ pub struct Options {
     pub quick_end_consonant: i32,
     pub restore_on_esc: i32,
     pub restore_english_word: i32,
+    /// Only works together with `restore_english_word`, and not with VNI, where "a1" can be a
+    /// real name.
+    pub auto_switch_language: i32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -102,7 +121,7 @@ struct TypedKey {
 /// A mark can move to another vowel while the word grows, so mark keys have no fixed character.
 const MARK_CHAR_INDEX: u8 = 0xFF;
 
-/// Whether Backspace brings back the Vietnamese word that an English one replaced. The first
+/// Whether Backspace brings back the word that one of the other language replaced. The first
 /// Backspace takes the space or punctuation that ended the word, the second one undoes. Any other
 /// key, a click or a new session in between ends the chance.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -115,9 +134,11 @@ enum RestoreUndo {
     OnNextBackspace,
 }
 
-/// A Vietnamese word and the keys that typed it. The typing history holds the English word that
-/// is on the screen, and no keys.
+/// A word and the keys that typed it. The typing history holds the word of the other language
+/// that is on the screen, and no keys.
 struct ReplacedWord {
+    /// The word was typed in English mode: it has no `typed_keys`, and the mode comes back too.
+    is_english: bool,
     characters: [u32; MAX_BUFF],
     length: u8,
     typed_keys: Vec<TypedKey>,
@@ -181,6 +202,11 @@ fn is_word_break(event: KeyEvent, key: u16) -> bool {
 
 fn caps_bit(is_caps: bool) -> u32 {
     if is_caps { CAPS_MASK } else { 0 }
+}
+
+/// Caps Lock only changes letters, and Shift + Space is a space.
+fn separator_key(data: u16, caps_status: u8) -> u32 {
+    data as u32 | caps_bit(caps_status == 1 && data != KEY_SPACE)
 }
 
 /// The character of the code table for a word character, or the key itself when it has none.
@@ -310,6 +336,12 @@ pub struct Engine {
     use_spell_checking_before: bool,
     has_handle_quick_consonant: bool,
     will_temp_off_engine: bool,
+
+    english_line: EnglishLine,
+    /// The user chose English for the word being typed in English mode, or for the next one.
+    keeps_english_word: bool,
+    /// Clearly English words typed one after the other in Vietnamese mode.
+    english_word_run: u8,
 }
 
 impl Default for Engine {
@@ -330,6 +362,7 @@ impl Engine {
                 char_data: [0; MAX_BUFF],
                 macro_key: Vec::new(),
                 macro_data: Vec::new(),
+                language_switch: KEEP_LANGUAGE,
             },
             macros: Macros::new(),
             words: WordLists::new(),
@@ -343,6 +376,7 @@ impl Engine {
             is_kept_vietnamese: false,
             restore_undo: RestoreUndo::Unavailable,
             replaced_word: ReplacedWord {
+                is_english: false,
                 characters: [0; MAX_BUFF],
                 length: 0,
                 typed_keys: Vec::new(),
@@ -363,6 +397,9 @@ impl Engine {
             use_spell_checking_before: false,
             has_handle_quick_consonant: false,
             will_temp_off_engine: false,
+            english_line: EnglishLine::default(),
+            keeps_english_word: false,
+            english_word_run: 0,
         }
     }
 
@@ -374,6 +411,9 @@ impl Engine {
         self.use_spell_checking_before = self.options.check_spelling != 0;
         self.typing_states.clear();
         self.long_word_helper.clear();
+        self.english_line.clear();
+        self.keeps_english_word = false;
+        self.english_word_run = 0;
     }
 
     /// Forgets everything typed, keeping the settings, the macros and the word lists.
@@ -1663,19 +1703,13 @@ impl Engine {
             return false;
         }
 
-        self.word_letters.clear();
-        self.word_letters.extend(
-            self.typed_keys
-                .iter()
-                .map(|typed_key| key_code_to_character(typed_key.key & CHAR_MASK) as u8),
-        );
+        self.spell_typed_keys();
         if !self.words.is_english_word(&self.word_letters) {
             return false;
         }
         let wins_over_vietnamese = self.words.is_english_over_vietnamese(&self.word_letters);
 
-        self.word_letters.clear();
-        write_spelling(&self.typing_word[..self.index as usize], &mut self.word_letters);
+        self.spell_current_word();
         if self.words.is_english_word(&self.word_letters) {
             return false;
         }
@@ -1690,8 +1724,25 @@ impl Engine {
         true
     }
 
+    /// Writes the letters of the typed keys to `word_letters`, as the English list has them.
+    fn spell_typed_keys(&mut self) {
+        self.word_letters.clear();
+        self.word_letters.extend(
+            self.typed_keys
+                .iter()
+                .map(|typed_key| key_code_to_character(typed_key.key & CHAR_MASK) as u8),
+        );
+    }
+
+    /// Writes the current word to `word_letters`, as the list of syllables has it.
+    fn spell_current_word(&mut self) {
+        self.word_letters.clear();
+        write_spelling(&self.typing_word[..self.index as usize], &mut self.word_letters);
+    }
+
     /// Call before the English word replaces the current one.
     fn allow_restore_undo(&mut self, handle_code: u8) {
+        self.replaced_word.is_english = false;
         self.replaced_word.characters = self.typing_word;
         self.replaced_word.length = self.index;
         self.replaced_word.typed_keys.clone_from(&self.typed_keys);
@@ -1759,6 +1810,7 @@ impl Engine {
     /// Lets the keys through unchanged until the word ends.
     pub fn temp_off_engine(&mut self, off: bool) {
         self.will_temp_off_engine = off;
+        self.keeps_english_word = off;
         self.restore_undo = RestoreUndo::Unavailable;
     }
 
@@ -1846,6 +1898,7 @@ impl Engine {
         } else if data == KEY_SPACE {
             if !self.has_handled_macro && self.find_macro() {
                 self.replace_with_macro();
+                self.english_line.clear();
             }
             self.hook.macro_key.clear();
             self.will_temp_off_engine = false;
@@ -1861,6 +1914,188 @@ impl Engine {
         }
     }
 
+    fn can_switch_language(&self) -> bool {
+        self.options.auto_switch_language != 0
+            && self.options.restore_english_word != 0
+            && self.options.input_type != INPUT_VNI
+    }
+
+    /// Call after the user changed the language: the next English word stays as it is typed.
+    pub fn language_chosen_by_user(&mut self) {
+        self.english_line.clear();
+        self.keeps_english_word = true;
+        self.english_word_run = 0;
+    }
+
+    /// Handles a key while the app types English, after [`Engine::english_mode`]. A Vietnamese
+    /// word that ends with this key is written in Vietnamese and switches the language.
+    pub fn handle_english_key(&mut self, data: u16, caps_status: u8, other_control_key: bool) {
+        self.hook.code = DO_NOTHING;
+        self.hook.language_switch = KEEP_LANGUAGE;
+        if !self.can_switch_language() {
+            self.english_line.clear();
+            return;
+        }
+        self.forget_vietnamese_text();
+
+        if data == KEY_DELETE && !other_control_key {
+            self.english_line.pop();
+            return;
+        }
+        let key = data as u32;
+        if is_letter(key) && !other_control_key {
+            self.english_line.push(key | caps_bit(caps_status != 0));
+            return;
+        }
+
+        let key = separator_key(data, caps_status);
+        let character = key_code_to_character(key);
+        let is_character = character != 0 && !other_control_key;
+        // Not at ".", "-", "_" or "/", which join the parts of a name or a path. Nor at Return,
+        // which may run a command or send a message before the user sees the new word.
+        let can_end_vietnamese_word = is_character
+            && matches!(
+                char::from_u32(character as u32),
+                Some(' ' | ',' | ';' | ':' | '?' | '!' | '"' | ')')
+            );
+        let is_word_kept = self.keeps_english_word;
+        if self.english_line.ends_with_letter() {
+            self.keeps_english_word = false;
+        }
+        if can_end_vietnamese_word && !is_word_kept && self.switch_to_vietnamese(data, caps_status) {
+            return;
+        }
+        if is_character {
+            self.english_line.push(key);
+        } else {
+            self.english_line.clear();
+        }
+    }
+
+    /// The text before the cursor is no longer what the Vietnamese mode left there.
+    fn forget_vietnamese_text(&mut self) {
+        self.start_new_session();
+        self.typing_states.clear();
+        self.special_char.clear();
+        self.space_count = 0;
+        self.upper_case_status = 0;
+        self.english_word_run = 0;
+    }
+
+    /// Types the last English word again in Vietnamese. Replaces it when the result is a
+    /// Vietnamese syllable and the keys are no English word.
+    fn switch_to_vietnamese(&mut self, end_key: u16, caps_status: u8) -> bool {
+        let Some(word) = self.english_line.last_word() else {
+            return false;
+        };
+        // a capital inside the word makes it an acronym or a name: NAS, macOS
+        let has_inner_capital = word.iter().skip(1).any(|key| key & CAPS_MASK != 0);
+        if word.len() < MIN_KEYS_TO_SWITCH || word.len() > MAX_BUFF || has_inner_capital {
+            return false;
+        }
+        self.word_letters.clear();
+        self.word_letters
+            .extend(word.iter().map(|key| key_code_to_character(key & CHAR_MASK) as u8));
+        if self.words.is_english_word(&self.word_letters) {
+            return false;
+        }
+        let mut typed_word = [0; MAX_BUFF];
+        let typed_length = word.len();
+        typed_word[..typed_length].copy_from_slice(word);
+
+        // the user typed these keys already: no macro, nothing to restore
+        let options = self.options;
+        let macro_key = std::mem::take(&mut self.hook.macro_key);
+        self.options.use_macro = 0;
+        self.options.quick_start_consonant = 0;
+        self.options.quick_end_consonant = 0;
+        self.options.restore_english_word = 0;
+        self.options.restore_if_wrong_spelling = 0;
+        self.will_temp_off_engine = false;
+        for key in &typed_word[..typed_length] {
+            self.is_caps = key & CAPS_MASK != 0;
+            self.handle_letter(*key as u16);
+        }
+        self.spell_current_word();
+        if !self.words.is_vietnamese_syllable(&self.word_letters) {
+            self.options = options;
+            self.hook.macro_key = macro_key;
+            self.hook.code = DO_NOTHING;
+            return false;
+        }
+        let vietnamese_word = self.typing_word;
+        let vietnamese_length = self.len();
+        // puts the word in the typing history, so Backspace can go back into it
+        self.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, end_key, caps_status, false);
+        self.options = options;
+        // "spell checking off for this word" ends with the word
+        self.options.check_spelling = self.use_spell_checking_before as i32;
+
+        for i in 0..vietnamese_length {
+            self.set_hook_char(vietnamese_length - 1 - i, self.get(vietnamese_word[i as usize]));
+        }
+        self.hook.code = RESTORE;
+        self.hook.backspace_count = typed_length as u8;
+        self.hook.new_char_count = vietnamese_length as u8;
+        self.hook.ext_code = EXT_NORMAL_KEY;
+        self.hook.language_switch = SWITCH_TO_VIETNAMESE;
+        self.replaced_word.is_english = true;
+        self.replaced_word.characters = typed_word;
+        self.replaced_word.length = typed_length as u8;
+        self.restore_undo = RestoreUndo::OnSecondBackspace;
+        true
+    }
+
+    /// Replaces the Vietnamese word before the cursor by the keys typed in English mode.
+    fn undo_switch_to_vietnamese(&mut self) {
+        let typed_length = self.replaced_word.length as usize;
+        self.hook.code = WILL_PROCESS;
+        self.hook.backspace_count = self.index;
+        self.hook.new_char_count = typed_length as u8;
+        self.hook.ext_code = EXT_NORMAL_KEY;
+        self.hook.language_switch = SWITCH_TO_ENGLISH;
+        self.hook.macro_key.clear();
+        for i in 0..typed_length {
+            let key = self.replaced_word.characters[i];
+            self.hook.char_data[typed_length - 1 - i] = key;
+            self.hook.macro_key.push(key);
+            self.english_line.push(key);
+        }
+        self.keeps_english_word = true;
+    }
+
+    /// Whether the current word can only be English: its keys spell an English word, and no
+    /// Vietnamese one, with or without marks.
+    fn is_clearly_english_word(&mut self) -> bool {
+        if !self.has_all_typed_keys || self.is_kept_vietnamese || self.will_temp_off_engine {
+            return false;
+        }
+        self.spell_current_word();
+        if self.words.is_vietnamese_syllable(&self.word_letters) {
+            return false;
+        }
+        self.spell_typed_keys();
+        self.words.is_english_word(&self.word_letters) && !self.words.is_syllable_without_mark(&mut self.word_letters)
+    }
+
+    /// Call after a key that is not part of a word. `is_after_word` and `types_separator` say
+    /// whether the key came right after a word, and whether it typed a space or punctuation.
+    fn count_english_words(&mut self, ends_english_word: bool, is_after_word: bool, types_separator: bool) {
+        if ends_english_word && self.hook.code != REPLACE_MACRO {
+            self.english_word_run += 1;
+        } else if is_after_word || !types_separator {
+            self.english_word_run = 0;
+        }
+    }
+
+    /// `separator` is the key that ended the last word.
+    fn switch_to_english(&mut self, separator: u32) {
+        self.english_word_run = 0;
+        self.keeps_english_word = false;
+        self.hook.language_switch = SWITCH_TO_ENGLISH;
+        self.english_line.start_after_older_text(separator);
+    }
+
     /// Handles one key or mouse click. `caps_status` is 1 with Shift and 2 with Caps Lock.
     pub fn handle_event(
         &mut self,
@@ -1871,11 +2106,17 @@ impl Engine {
         other_control_key: bool,
     ) {
         self.is_caps = caps_status == 1 || caps_status == 2;
+        self.hook.language_switch = KEEP_LANGUAGE;
+        self.english_line.clear();
 
         let is_backspace = event == KeyEvent::Keyboard && data == KEY_DELETE && !other_control_key;
         let restore_undo = std::mem::replace(&mut self.restore_undo, RestoreUndo::Unavailable);
         if is_backspace && restore_undo == RestoreUndo::OnNextBackspace {
-            self.undo_restore();
+            if self.replaced_word.is_english {
+                self.undo_switch_to_vietnamese();
+            } else {
+                self.undo_restore();
+            }
             return;
         }
 
@@ -1889,11 +2130,20 @@ impl Engine {
             return;
         }
 
-        if (is_number_key(data) && caps_status == 1)
+        let is_break = (is_number_key(data) && caps_status == 1)
             || other_control_key
             || is_word_break(event, data)
-            || (self.index == 0 && is_number_key(data))
-        {
+            || (self.index == 0 && is_number_key(data));
+        let types_separator = if is_break {
+            event == KeyEvent::Keyboard && is_char_key_code(data) && !other_control_key
+        } else {
+            data == KEY_SPACE
+        };
+        let is_after_word = self.index > 0 && self.space_count == 0 && self.special_char.is_empty();
+        let ends_english_word =
+            self.can_switch_language() && types_separator && is_after_word && self.is_clearly_english_word();
+
+        if is_break {
             self.handle_word_break(event, state, data, other_control_key);
         } else if data == KEY_SPACE {
             self.handle_space();
@@ -1902,8 +2152,19 @@ impl Engine {
             if restore_undo == RestoreUndo::OnSecondBackspace {
                 self.restore_undo = RestoreUndo::OnNextBackspace;
             }
+            // back into a word that was counted already; it counts again when it ends
+            if !is_after_word {
+                self.english_word_run = 0;
+            }
         } else {
             self.handle_letter(data);
+        }
+
+        if is_break || data == KEY_SPACE {
+            self.count_english_words(ends_english_word, is_after_word, types_separator);
+            if self.english_word_run == ENGLISH_WORDS_BEFORE_SWITCH {
+                self.switch_to_english(separator_key(data, caps_status));
+            }
         }
     }
 

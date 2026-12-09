@@ -3579,7 +3579,6 @@ baited
 baiting
 baits
 baja
-bajo
 bake
 baked
 baker
@@ -5877,6 +5876,7 @@ buffon
 buffs
 buffy
 buford
+bufs
 buganda
 bugger
 bugging
@@ -6395,7 +6395,6 @@ campsites
 campus
 campuses
 campylobacter
-cams
 camshaft
 camus
 can
@@ -6816,7 +6815,6 @@ cashew
 cashier
 cashing
 cashmere
-casi
 casimir
 casing
 casings
@@ -7646,7 +7644,6 @@ chippendale
 chippewa
 chipping
 chips
-chir
 chirac
 chiral
 chiropractic
@@ -7744,6 +7741,7 @@ choses
 chou
 chow
 chowder
+chown
 chretien
 chris
 christ
@@ -9193,7 +9191,6 @@ condyle
 cone
 cones
 coney
-conf
 confectionery
 confederacy
 confederate
@@ -10772,7 +10769,6 @@ cupola
 cupped
 cupping
 cups
-cura
 curable
 curacao
 curare
@@ -11443,6 +11439,7 @@ deeply
 deer
 deere
 deerfield
+def
 defaced
 defamation
 defamatory
@@ -11913,6 +11910,7 @@ deprive
 deprived
 deprives
 depriving
+deps
 dept
 depth
 depths
@@ -12574,6 +12572,7 @@ dipper
 dipping
 dips
 diptera
+dir
 dirac
 dire
 direcdy
@@ -12600,6 +12599,7 @@ dirge
 diritto
 dirk
 dirksen
+dirs
 dirt
 dirty
 disabilities
@@ -18473,7 +18473,6 @@ gavel
 gavin
 gawain
 gay
-gaya
 gayatri
 gayle
 gaylord
@@ -19920,7 +19919,6 @@ hairy
 haiti
 haitian
 haitians
-haji
 hajj
 hake
 hakim
@@ -27700,7 +27698,6 @@ mayor
 mayoral
 mayors
 mayr
-mays
 mazarin
 mazda
 maze
@@ -29027,6 +29024,7 @@ money
 moneyed
 moneylenders
 moneys
+mongo
 mongol
 mongolia
 mongolian
@@ -29102,7 +29100,6 @@ monozygotic
 monro
 monroe
 monrovia
-mons
 monsanto
 monseigneur
 monsieur
@@ -31634,6 +31631,7 @@ ortiz
 orton
 orville
 orwell
+os
 osage
 osaka
 osama
@@ -37053,6 +37051,7 @@ reeves
 reexamination
 reexamine
 reexamined
+ref
 refactor
 refactoring
 refectory
@@ -38983,7 +38982,6 @@ sabrina
 saccharin
 saccharomyces
 sacco
-sachs
 sack
 sacked
 sacking
@@ -40022,7 +40020,6 @@ seep
 seepage
 seeped
 seeping
-seeps
 seer
 seers
 sees
@@ -41856,7 +41853,6 @@ sony
 sonya
 soon
 sooner
-soong
 soot
 soothe
 soothed
@@ -44380,7 +44376,6 @@ talons
 taluk
 taluka
 talus
-tama
 tamar
 tamara
 tamarind
@@ -44459,6 +44454,7 @@ tappan
 tapped
 tapping
 taps
+tar
 tara
 tarde
 tardiness
@@ -45337,7 +45333,6 @@ tie
 tied
 tiempo
 tien
-tiene
 tientsin
 tier
 tiered
@@ -45578,7 +45573,6 @@ tomographic
 tomography
 tomorrow
 tompkins
-toms
 tonal
 tonality
 tone
@@ -46238,7 +46232,6 @@ tripping
 trips
 triptych
 tripura
-tris
 trish
 trisomy
 tristan
@@ -47569,6 +47562,7 @@ urgent
 urgently
 urges
 urging
+uri
 uriah
 uric
 uridine
@@ -47614,6 +47608,7 @@ ushered
 ushering
 ushers
 using
+usr
 ussr
 usual
 usually
@@ -47796,6 +47791,7 @@ vaporized
 vapors
 vapour
 vapours
+var
 vara
 varanasi
 varela
@@ -47831,6 +47827,7 @@ varnish
 varnished
 varnishes
 varro
+vars
 varsity
 varuna
 varus

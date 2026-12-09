@@ -5,6 +5,7 @@
 
 pub mod convert_tool;
 pub mod engine;
+mod english_line;
 pub mod english_words;
 pub mod ffi;
 pub mod keys;

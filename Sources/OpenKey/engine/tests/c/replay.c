@@ -16,7 +16,7 @@
 
 #define FAULT_MARKER 0xFA17
 #define MAX_TOKENS 8
-#define OPTION_COUNT 15
+#define OPTION_COUNT 16
 
 static uint64_t hash = 0xcbf29ce484222325ULL;
 static vKeyHookState* hook;
@@ -52,6 +52,8 @@ static void mixState(void) {
     for (size_t i = 0; i < hook->macroDataCount; i++)
         mix(hook->macroData[i]);
     mix((uint32_t)vCheckSpelling);
+    if (hook->languageSwitch != vKeepLanguage)
+        mix(hook->languageSwitch);
 }
 
 typedef struct {
@@ -111,6 +113,7 @@ static int* optionSlot(int option) {
         &vInputType, &vFreeMark, &vCodeTable, &vCheckSpelling, &vUseModernOrthography, &vQuickTelex,
         &vRestoreIfWrongSpelling, &vUseMacro, &vAutoCapsMacro, &vUpperCaseFirstChar, &vAllowConsonantZFWJ,
         &vQuickStartConsonant, &vQuickEndConsonant, &vRestoreOnEsc, &vRestoreEnglishWord,
+        &vAutoSwitchLanguage,
     };
     if (option < 0 || option >= OPTION_COUNT)
         fail("unknown option", "");
@@ -136,6 +139,10 @@ static void execute(char** token, bool isFault, const char* scratchFile) {
         vKeyHandleEvent(Mouse, MouseDown, 0, 0, false);
     } else if (IS("E")) {
         vEnglishMode(NUMBER(1) == 0 ? KeyDown : MouseDown, (Uint16)NUMBER(2), FLAG(3), FLAG(4));
+    } else if (IS("Q")) {
+        vEnglishKey((Uint16)NUMBER(1), (Uint8)NUMBER(2), FLAG(3));
+    } else if (IS("J")) {
+        vLanguageChosenByUser();
     } else if (IS("N")) {
         startNewSession();
     } else if (IS("S")) {

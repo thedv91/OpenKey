@@ -21,7 +21,7 @@ struct ControlPanelView: View {
                 systemTab.tabItem { Text("Hệ thống") }
                 infoTab.tabItem { Text("Thông tin") }
             }
-            .frame(height: 280)
+            .frame(height: 312)
             HStack(spacing: 30) {
                 IconButton(title: "Kết thúc", icon: "ExitButton") { NSApp.terminate(nil) }
                 IconButton(title: "Mặc định", icon: "ThumbUp", action: confirmDefaultConfig)
@@ -82,6 +82,9 @@ struct ControlPanelView: View {
                 .help("OpenKeyNext sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKeyNext sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,...")
             Toggle("Tự khôi phục từ tiếng Anh", isOn: settings.binding(.restoreEnglishWord))
                 .help("Khi gõ xong một từ tiếng Anh mà chữ hiện ra không phải tiếng Việt, OpenKeyNext trả lại các phím đã gõ.\nVí dụ: dât→data, ỏigin→origin. Từ trùng với chữ Việt thông dụng như been→bên thì giữ nguyên.\nTừ trùng với chữ Việt hiếm gặp như is→í thì ra tiếng Anh, bấm Backspace hai lần để lấy lại chữ Việt")
+            Toggle("Tự chuyển Anh/Việt khi gõ", isOn: settings.binding(.autoSwitchLanguage))
+                .help("Đang ở chế độ tiếng Anh mà gõ một từ tiếng Việt thì OpenKeyNext sửa từ đó và chuyển sang tiếng Việt, ví dụ truowngf→trường. Bấm Backspace hai lần để lấy lại từ đã gõ và chế độ tiếng Anh.\nĐang ở chế độ tiếng Việt thì gõ ba từ tiếng Anh liền nhau mới chuyển.\nCần bật \"Tự khôi phục từ tiếng Anh\". Không dùng với kiểu gõ VNI và ứng dụng luôn gõ tiếng Anh")
+                .disabled(!settings.isOn(.restoreEnglishWord) || settings.inputType == AppInfo.inputTypes.firstIndex(of: "VNI"))
         } trailing: {
             Toggle("Kiểm tra chính tả", isOn: settings.binding(.checkSpelling))
                 .help("Tính năng kiểm tra chính tả tương đối, hạn chế gõ sai từ")

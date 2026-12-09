@@ -55,6 +55,12 @@ typedef enum HoolCodeState {
     vRestoreAndStartNewSession, //special flag: use for restore key if invalid word with break character (, . ")
 } HoolCodeState;
 
+typedef enum LanguageSwitch {
+    vKeepLanguage = 0,
+    vSwitchToEnglish,
+    vSwitchToVietnamese
+} LanguageSwitch;
+
 typedef struct vKeyHookState {
     /* A HoolCodeState. The engine never answers vBreakWord. */
     Byte code;
@@ -75,6 +81,9 @@ typedef struct vKeyHookState {
     //characters from the end
     const Uint32* macroData;
     size_t macroDataCount;
+    
+    //A LanguageSwitch: the language of the next key
+    Byte languageSwitch;
 } vKeyHookState;
 
 //key codes the app names
@@ -208,6 +217,14 @@ extern int vRestoreOnEsc;
  */
 extern int vRestoreEnglishWord;
 
+/**
+ * 0: No; 1: Yes
+ * Switch to Vietnamese when a word typed in English mode is Vietnamese (truowngf -> trường), and to
+ * English after three English words in a row. Two Backspaces undo a switch to Vietnamese.
+ * Needs vRestoreEnglishWord; does nothing with VNI
+ */
+extern int vAutoSwitchLanguage;
+
 //
 // Settings only the app reads, defined in AppDelegate.m
 //
@@ -298,6 +315,17 @@ void startNewSession(void);
  * do some task in english mode (use for macro)
  */
 void vEnglishMode(vKeyEventState state, Uint16 data, bool isCaps, bool otherControlKey);
+
+/**
+ * A key typed in English mode, for vAutoSwitchLanguage. Call it after vEnglishMode, and act on the
+ * answer as after vKeyHandleEvent. The characters to delete are the keys as they were typed
+ */
+void vEnglishKey(Uint16 data, Uint8 capsStatus, bool otherControlKey);
+
+/**
+ * Call after the user switched the language. The next word typed in English mode stays as it is
+ */
+void vLanguageChosenByUser(void);
 
 /**
  * temporarily turn off spell checking

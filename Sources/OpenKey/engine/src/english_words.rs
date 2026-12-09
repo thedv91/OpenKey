@@ -58,6 +58,17 @@ impl WordLists {
     pub fn is_vietnamese_syllable(&self, spelling: &[u8]) -> bool {
         self.vietnamese_syllables.contains(spelling)
     }
+
+    /// The list leaves out syllables without marks ("can"), so this looks for the same letters
+    /// with one ("cạn").
+    pub fn is_syllable_without_mark(&self, letters: &mut Vec<u8>) -> bool {
+        (b'1'..=b'5').any(|mark| {
+            letters.push(mark);
+            let is_syllable = self.is_vietnamese_syllable(letters);
+            letters.pop();
+            is_syllable
+        })
+    }
 }
 
 /// Adds the lowercase ASCII spelling of an engine word to `spelling`: "^" follows a letter with

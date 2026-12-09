@@ -2,9 +2,13 @@
 
 mod support;
 
-use openkey_engine::engine::{DO_NOTHING, Engine, INPUT_VNI, KeyEvent, KeyEventState, RESTORE_AND_START_NEW_SESSION};
+use openkey_engine::engine::{
+    DO_NOTHING, Engine, INPUT_VNI, KEEP_LANGUAGE, KeyEvent, KeyEventState, RESTORE_AND_START_NEW_SESSION,
+    SWITCH_TO_VIETNAMESE,
+};
 use openkey_engine::keys::{KEY_DELETE, KEY_RETURN, KEY_TAB};
-use support::typing::{engine, expect, expect_escape, starting_options, type_keys};
+use openkey_engine::tables::character_to_key;
+use support::typing::{engine, expect, expect_escape, starting_options, type_keys, type_keys_in};
 
 fn engine_with_word_lists() -> Engine {
     let (english_words, syllables) = support::word_lists();
@@ -262,4 +266,182 @@ fn macros() {
     expect(engine, "is,<<t ", "few ");
     // the keys of a shortcut are not the keys of the text that replaced it
     expect_escape(engine, "ko <^", true);
+}
+
+fn switching_engine() -> Engine {
+    let mut engine = engine_with_word_lists();
+    engine.options.restore_english_word = 1;
+    engine.options.auto_switch_language = 1;
+    engine
+}
+
+#[track_caller]
+fn expect_from_english(engine: &mut Engine, keys: &str, wanted: &str, is_english: bool) {
+    let typed = type_keys_in(engine, true, keys);
+    assert_eq!(
+        (typed.text.as_str(), typed.is_english),
+        (wanted, is_english),
+        "typing {keys:?} in English mode"
+    );
+}
+
+#[track_caller]
+fn expect_from_vietnamese(engine: &mut Engine, keys: &str, wanted: &str, is_english: bool) {
+    let typed = type_keys_in(engine, false, keys);
+    assert_eq!(
+        (typed.text.as_str(), typed.is_english),
+        (wanted, is_english),
+        "typing {keys:?} in Vietnamese mode"
+    );
+}
+
+#[test]
+fn vietnamese_word_switches_from_english() {
+    let engine = &mut switching_engine();
+    expect_from_english(engine, "truowngf hocj ", "trường học ", false);
+    expect_from_english(engine, "hello Khoong ", "hello Không ", false);
+    for end in [",", ";", ":", "?", "!", "\"", ")"] {
+        expect_from_english(engine, &format!("vaang{end}"), &format!("vâng{end}"), false);
+    }
+    expect_from_english(engine, "(vaang \"", "(vâng \"", false);
+    expect_from_english(engine, "khoomg<<ng ", "không ", false);
+    expect_from_english(engine, "cuar cura gif ", "của của gì ", false);
+
+    // English, code, or no syllable
+    expect_from_english(
+        engine,
+        "this is the sex data tar var tmux ",
+        "this is the sex data tar var tmux ",
+        true,
+    );
+    // two keys are more often a command or an abbreviation than a word
+    expect_from_english(engine, "dd ur ar aj ", "dd ur ar aj ", true);
+    expect_from_english(engine, "owr ", "ở ", false);
+    // plain letters read the same in both languages
+    expect_from_english(engine, "anh em ", "anh em ", true);
+    // a capital inside the word
+    expect_from_english(engine, "KHOONG khOong ", "KHOONG khOong ", true);
+    // part of a name, a path or a code, or sent with the next key
+    for keys in [
+        "vaang.", "vaang\n", "vaang-", "vaang_", "vaang/", "/vaang ", "a.vaang ", "a-vaang ", "a_vaang ", "1vaang ",
+        "'vaang ",
+    ] {
+        expect_from_english(engine, keys, keys, true);
+    }
+    // the rest of a word that was there before
+    expect_from_english(engine, "<vaang vaang ", "vaang vâng ", false);
+    // after a click the word is a new one
+    expect_from_english(engine, "/|vaang ", "/vâng ", false);
+
+    for (option, name) in [(0, "off"), (1, "VNI")] {
+        let engine = &mut switching_engine();
+        if option == 0 {
+            engine.options.auto_switch_language = 0;
+        } else {
+            engine.options.input_type = INPUT_VNI;
+        }
+        let keys = if option == 0 { "vaang " } else { "va6ng " };
+        assert_eq!(type_keys_in(engine, true, keys).text, keys, "{name}");
+    }
+    engine.options.restore_english_word = 0;
+    expect_from_english(engine, "vaang ", "vaang ", true);
+}
+
+#[test]
+fn word_after_switch_to_vietnamese_can_be_edited() {
+    let engine = &mut switching_engine();
+    expect_from_english(engine, "hoaf <n ", "hoàn ", false);
+    expect_from_english(engine, "hoaf,<n ", "hoàn ", false);
+    engine.options.use_macro = 1;
+    engine.macros.add(b"ko", "không".as_bytes(), 0);
+    expect_from_english(engine, "vaang ko ", "vâng không ", false);
+    // a sentence that ended before the English text gives no capital to the words after it
+    engine.options.upper_case_first_char = 1;
+    expect_from_vietnamese(engine, "vaang. ~ok vaang em ", "vâng. ok vâng em ", false);
+}
+
+#[test]
+fn two_backspaces_undo_the_switch_to_vietnamese() {
+    let engine = &mut switching_engine();
+    expect_from_english(engine, "gif <", "gì", false);
+    expect_from_english(engine, "gif <<", "gif", true);
+    expect_from_english(engine, "gif,<<", "gif", true);
+    // the word stays English when it ends again, the next one is free
+    expect_from_english(engine, "gif << ", "gif ", true);
+    expect_from_english(engine, "gif << gif ", "gif gì ", false);
+    expect_from_english(engine, "gif <<s,", "gifs,", true);
+    // any key in between ends the chance
+    expect_from_english(engine, "gif a<<<", "g", false);
+    // a guess of the other kind is undone in its own way
+    expect_from_english(engine, "gif is <<", "gì í", false);
+}
+
+#[test]
+fn three_english_words_switch_from_vietnamese() {
+    let engine = &mut switching_engine();
+    expect_from_vietnamese(engine, "hello world ", "hello world ", false);
+    expect_from_vietnamese(engine, "hello world server ", "hello world server ", true);
+    expect_from_vietnamese(
+        engine,
+        "hello, world! server, this ",
+        "hello, world! server, this ",
+        true,
+    );
+    expect_from_vietnamese(engine, "update  data  server ", "update  data  server ", true);
+    expect_from_vietnamese(engine, "hello world server vaang ", "hello world server vâng ", false);
+    expect_from_vietnamese(engine, "hello world server.vaang ", "hello world server.vaang ", true);
+    // one or two English words are part of a Vietnamese sentence
+    expect_from_vietnamese(engine, "deploy leen server nhes\n", "deploy lên server nhé\n", false);
+    expect_from_vietnamese(engine, "update server roofi\n", "update server rồi\n", false);
+
+    // "can" and "these" are Vietnamese too, so they end the run
+    expect_from_vietnamese(engine, "hello world can server ", "hello world can server ", false);
+    expect_from_vietnamese(engine, "hello world these server ", "hello world thế server ", false);
+    // Backspace inside a word does not, and going back into a word does not count it twice
+    expect_from_vietnamese(engine, "hello world sever<<<rver ", "hello world server ", true);
+    expect_from_vietnamese(engine, "hello world < ", "hello world ", false);
+    // a click may move the cursor to another sentence
+    expect_from_vietnamese(engine, "hello world |server ", "hello world server ", false);
+    // without the space the next word is the end of "server"
+    expect_from_vietnamese(engine, "hello world server <vaang ", "hello world servervaang ", true);
+
+    engine.options.use_macro = 1;
+    engine.macros.add(b"help", b"SOS", 0);
+    expect_from_vietnamese(engine, "hello world help ", "hello world SOS ", false);
+
+    engine.options.auto_switch_language = 0;
+    expect_from_vietnamese(engine, "hello world server ", "hello world server ", false);
+}
+
+#[test]
+fn first_word_after_the_hot_key_stays_english() {
+    let engine = &mut switching_engine();
+    expect_from_vietnamese(engine, "~gif ", "gif ", true);
+    expect_from_vietnamese(engine, "~ gif gif ", " gif gì ", false);
+    expect_from_vietnamese(engine, "hello world ~~server ", "hello world server ", false);
+
+    // the same for a word with the engine turned off
+    let engine = &mut switching_engine();
+    type_keys_in(engine, true, "");
+    engine.temp_off_engine(true);
+    for character in *b"gif " {
+        engine.handle_english_key(character_to_key(character as u32).unwrap() as u16, 0, false);
+    }
+    assert_eq!(engine.hook.language_switch, KEEP_LANGUAGE);
+}
+
+#[test]
+fn macro_in_english_mode_starts_a_new_word() {
+    let engine = &mut switching_engine();
+    engine.options.use_macro = 1;
+    engine.macros.add(b"k", b"1", 0);
+    type_keys_in(engine, true, "");
+    for character in *b"k vaang " {
+        let key = character_to_key(character as u32).unwrap() as u16;
+        engine.english_mode(KeyEventState::KeyDown, key, false, false);
+        if engine.hook.code == DO_NOTHING {
+            engine.handle_english_key(key, 0, false);
+        }
+    }
+    assert_eq!(engine.hook.language_switch, SWITCH_TO_VIETNAMESE);
 }

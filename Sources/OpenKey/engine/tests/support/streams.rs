@@ -36,7 +36,10 @@ const OPTION_CHECK_SPELLING: usize = 3;
 const OPTION_MODERN_ORTHOGRAPHY: usize = 4;
 const OPTION_USE_MACRO: usize = 7;
 const OPTION_RESTORE_ENGLISH_WORD: usize = 14;
+/// The options the other streams change. The automatic language switch has its own stream, so the
+/// others also show that typing stays the same with it off.
 const OPTION_COUNT: usize = 15;
+const OPTION_AUTO_SWITCH_LANGUAGE: usize = 15;
 
 const MACROS: [(&str, &str); 13] = [
     ("ko", "không"),
@@ -425,6 +428,67 @@ fn fuzz() -> String {
     stream.text
 }
 
+/// Words of both languages typed in both modes with the automatic language switch on.
+fn switch(english_words: &str, syllables: &str) -> String {
+    let mut rng = Rng(0x5EED_0004);
+    let mut stream = Stream::new();
+    stream.default_options();
+    stream.option(OPTION_RESTORE_ENGLISH_WORD, 1);
+    stream.option(OPTION_AUTO_SWITCH_LANGUAGE, 1);
+    stream.add_macros();
+    let english_words = words(english_words);
+    let syllables = words(syllables);
+    let mut command = "K";
+
+    for token in 0..100_000 {
+        if token % 40 == 39 {
+            stream.random_option(&mut rng);
+            stream.option(OPTION_RESTORE_ENGLISH_WORD, 1);
+        }
+        if rng.chance(25) {
+            command = if command == "K" { "Q" } else { "K" };
+            if rng.chance(30) {
+                stream.line("J");
+                stream.line("N");
+            }
+        }
+        let mut keys: Vec<(u16, u8)> = Vec::new();
+        let mut add_text = |text: &str, caps_lock: bool| {
+            for character in text.chars() {
+                let key = character_to_key(character as u32).unwrap();
+                let caps = if caps_lock { 2 } else { (key & CAPS_MASK != 0) as u8 };
+                keys.push((key as u16, caps));
+            }
+        };
+        match rng.below(100) {
+            0..50 => add_text(
+                &syllable_keys(rng.pick(&syllables), false, rng.chance(15)),
+                rng.chance(4),
+            ),
+            50..96 => add_text(rng.pick(&english_words), rng.chance(4)),
+            // longer than the typing buffer
+            _ => add_text(&"as".repeat(10 + rng.below(40)), false),
+        }
+        add_text(
+            rng.pick(&[" ", " ", " ", " ", " ", ", ", ". ", "? ", "!", "-", "/", "\"", " ("]),
+            false,
+        );
+        if rng.chance(15) {
+            keys.extend(vec![(KEY_DELETE, 0); 1 + rng.below(4)]);
+        }
+        if rng.chance(4) {
+            keys.push((*rng.pick(FUZZ_BREAKS), 0));
+        }
+        for (key, caps) in keys {
+            writeln!(stream.text, "{command} {key} {caps} {}", (rng.below(300) == 0) as u8).unwrap();
+        }
+        if rng.chance(2) {
+            stream.line("M");
+        }
+    }
+    stream.text
+}
+
 const SAMPLE_TEXTS: [&str; 9] = [
     "Tiếng Việt có dấu: ắ ằ ẳ ẵ ặ, ấ ầ ẩ ẫ ậ, đường về nhà. Ưu điểm? KHÔNG! được rồi\nxuống dòng mới",
     "CHỮ HOA TOÀN BỘ: ĐẶNG THỊ ỦY, NGUYỄN QUỐC HƯƠNG, ỨNG DỤNG, ƯỚC LƯỢNG",
@@ -607,6 +671,7 @@ pub fn build(name: &str, english_words: &str, syllables: &str) -> String {
         "vietnamese" => vietnamese(syllables),
         "sentences" => sentences(english_words, syllables),
         "fuzz" => fuzz(),
+        "switch" => switch(english_words, syllables),
         "api" => api(),
         _ => panic!("unknown stream {name}"),
     }

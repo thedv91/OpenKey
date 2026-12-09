@@ -18,7 +18,7 @@ cargo build --locked --release --lib --example trace
 trace=target/release/examples/trace
 clang -std=c11 -O2 -Wall -Wextra -Werror -o "$scratch/replay" tests/c/replay.c target/release/libopenkey_engine.a
 
-for stream in english vietnamese sentences fuzz api; do
+for stream in english vietnamese sentences fuzz switch api; do
     "$trace" gen "$stream" "$word_lists" "$scratch/$stream.stream"
     "$trace" run "$word_lists" "$scratch/$stream.stream" "$scratch/$stream"
     from_engine="$(cat "$scratch/$stream.app-view")"

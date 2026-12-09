@@ -2,9 +2,11 @@
 
 use openkey_engine::engine::{
     DO_NOTHING, Engine, INPUT_TELEX, KeyEvent, KeyEventState, Options, REPLACE_MACRO, RESTORE,
-    RESTORE_AND_START_NEW_SESSION,
+    RESTORE_AND_START_NEW_SESSION, SWITCH_TO_ENGLISH, SWITCH_TO_VIETNAMESE,
 };
-use openkey_engine::keys::{CAPS_MASK, CHAR_CODE_MASK, CHAR_MASK, KEY_DELETE, KEY_ESC, PURE_CHARACTER_MASK};
+use openkey_engine::keys::{
+    CAPS_MASK, CHAR_CODE_MASK, CHAR_MASK, KEY_DELETE, KEY_ESC, KEY_RETURN, PURE_CHARACTER_MASK,
+};
 use openkey_engine::tables::{character_to_key, key_code_to_character};
 
 pub struct Typed {
@@ -12,6 +14,8 @@ pub struct Typed {
     pub text: String,
     /// The last Escape was passed on to the focused app.
     pub escape_reached_app: bool,
+    /// The language after the last key.
+    pub is_english: bool,
 }
 
 /// The options the tests start from: Telex, Unicode, spell checking on, every other switch off.
@@ -44,8 +48,14 @@ fn append(text: &mut Vec<u16>, data: u32) {
 }
 
 /// `keys`: letters, digits and punctuation as typed on a US keyboard (capitals use Shift).
-/// `<` is Backspace, `^` is Escape, `|` is a mouse click.
+/// `<` is Backspace, `^` is Escape, `|` is a mouse click, `~` is the hot key that switches the
+/// language, and a line break is Return.
 pub fn type_keys(engine: &mut Engine, keys: &str) -> Typed {
+    type_keys_in(engine, false, keys)
+}
+
+/// Starts in English or Vietnamese mode, and follows the switches the engine asks for.
+pub fn type_keys_in(engine: &mut Engine, mut is_english: bool, keys: &str) -> Typed {
     engine.init();
     engine.set_check_spelling();
     // Two clicks: a word left over from the previous call may answer the first one with a restore.
@@ -61,23 +71,36 @@ pub fn type_keys(engine: &mut Engine, keys: &str) -> Typed {
             continue;
         }
 
+        if character == b'~' {
+            is_english = !is_english;
+            engine.language_chosen_by_user();
+            engine.start_new_session();
+            continue;
+        }
+
         let is_backspace = character == b'<';
         let is_escape = character == b'^';
         let key = if is_backspace {
             KEY_DELETE as u32
         } else if is_escape {
             KEY_ESC as u32
+        } else if character == b'\n' {
+            KEY_RETURN as u32
         } else {
             character_to_key(character as u32).unwrap()
         };
         let caps_status = if key & CAPS_MASK != 0 { 1 } else { 0 };
-        engine.handle_event(
-            KeyEvent::Keyboard,
-            KeyEventState::KeyDown,
-            (key & CHAR_MASK) as u16,
-            caps_status,
-            false,
-        );
+        let key = (key & CHAR_MASK) as u16;
+        if is_english {
+            engine.handle_english_key(key, caps_status, false);
+        } else {
+            engine.handle_event(KeyEvent::Keyboard, KeyEventState::KeyDown, key, caps_status, false);
+        }
+        match engine.hook.language_switch {
+            SWITCH_TO_ENGLISH => is_english = true,
+            SWITCH_TO_VIETNAMESE => is_english = false,
+            _ => {}
+        }
 
         let hook = &engine.hook;
         let is_passed_on = matches!(hook.code, DO_NOTHING | RESTORE | RESTORE_AND_START_NEW_SESSION);
@@ -112,6 +135,7 @@ pub fn type_keys(engine: &mut Engine, keys: &str) -> Typed {
     Typed {
         text: String::from_utf16_lossy(&text),
         escape_reached_app,
+        is_english,
     }
 }
 

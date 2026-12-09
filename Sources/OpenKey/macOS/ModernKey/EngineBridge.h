@@ -36,6 +36,7 @@ extern int vOtherLanguage;
 extern int vTempOffOpenKey;
 extern int vRestoreOnEsc;
 extern int vRestoreEnglishWord;
+extern int vAutoSwitchLanguage;
 
 //macOS only, defined in AppDelegate.m
 extern int vSendKeyStepByStep;

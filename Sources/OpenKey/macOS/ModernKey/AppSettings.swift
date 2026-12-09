@@ -32,6 +32,7 @@ extension SwitchSetting {
         vRestoreEnglishWord = $0
         OnRestoreEnglishWordChanged()
     }
+    static let autoSwitchLanguage = SwitchSetting(key: "vAutoSwitchLanguage") { vAutoSwitchLanguage = $0 }
 
     static let useMacro = SwitchSetting(key: "UseMacro") { vUseMacro = $0 }
     static let useMacroInEnglishMode = SwitchSetting(key: "UseMacroInEnglishMode") { vUseMacroInEnglishMode = $0 }

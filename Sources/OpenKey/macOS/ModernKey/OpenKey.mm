@@ -177,6 +177,7 @@ extern "C" {
         LOAD_DATA(vRestoreOnEsc, vRestoreOnEsc);
         LOAD_DATA(vRestoreEnglishWord, vRestoreEnglishWord);
         OnRestoreEnglishWordChanged();
+        LOAD_DATA(vAutoSwitchLanguage, vAutoSwitchLanguage);
         OnAppRulesChanged();
         
         LOAD_DATA(vFixChromiumBrowser, vFixChromiumBrowser);
@@ -341,7 +342,9 @@ extern "C" {
         }
     }
     
+    //the user switched the language, with the hot key or in the menu
     void OnInputMethodChanged() {
+        vLanguageChosenByUser();
         if (vUseSmartSwitchKey) {
             queryFrontMostApp();
             setAppInputMethodStatus(_frontMostApp.UTF8String, vLanguage | (vCodeTable << 1));
@@ -477,7 +480,9 @@ extern "C" {
         CGEventTapPostEvent(_proxy, eventBackSpaceDown);
         CGEventTapPostEvent(_proxy, eventBackSpaceUp);
         
-        if (IS_DOUBLE_CODE(vCodeTable)) { //VNI or Unicode Compound
+        //empty for the last key of a whole word in a Chromium browser, where SendShiftAndLeftArrow
+        //took one length more
+        if (IS_DOUBLE_CODE(vCodeTable) && !_syncKey.empty()) { //VNI or Unicode Compound
             if (_syncKey.back() > 1) {
                 if (!(vCodeTable == 3 && containUnicodeCompoundApp(FRONT_APP))) {
                     CGEventTapPostEvent(_proxy, eventBackSpaceDown);
@@ -499,7 +504,7 @@ extern "C" {
         CGEventTapPostEvent(_proxy, eventVkeyDown);
         CGEventTapPostEvent(_proxy, eventVkeyUp);
         
-        if (IS_DOUBLE_CODE(vCodeTable)) { //VNI or Unicode Compound
+        if (IS_DOUBLE_CODE(vCodeTable) && !_syncKey.empty()) { //VNI or Unicode Compound
             if (_syncKey.back() > 1) {
                 if (!(vCodeTable == 3 && containUnicodeCompoundApp(FRONT_APP))) {
                     CGEventTapPostEvent(_proxy, eventVkeyDown);
@@ -734,6 +739,116 @@ extern "C" {
         }
     }
 
+    //types the answer of the engine. Returns true when the pressed key has to go on to the app
+    bool SendEngineAnswer() {
+        const BOOL isInSpotlight = isSpotlightVisible();
+        
+        //fix autocomplete
+        if (shouldUseRecommendWorkaround(FRONT_APP, isInSpotlight) && pData->extCode != 4) {
+            if (vFixChromiumBrowser && [_unicodeCompoundApp containsObject:FRONT_APP]) {
+                if (pData->backspaceCount > 0) {
+                    SendShiftAndLeftArrow();
+                    if (pData->backspaceCount == 1)
+                        pData->backspaceCount--;
+                }
+            } else {
+                SendEmptyCharacter();
+                pData->backspaceCount++;
+            
+            }
+        }
+
+        if (shouldUseSelectionReplacement(FRONT_APP, isInSpotlight) && pData->backspaceCount > 0) {
+            for (_i = 0; _i < pData->backspaceCount; _i++) {
+                SendShiftAndLeftArrow();
+            }
+            pData->backspaceCount = 0;
+        }
+        
+        //send backspace
+        if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
+            for (_i = 0; _i < pData->backspaceCount; _i++) {
+                SendBackspace();
+            }
+        }
+        
+        //send new character
+        if (!shouldSendKeyStepByStep()) {
+            SendNewCharString();
+        } else {
+            if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
+                for (int i = pData->newCharCount - 1; i >= 0; i--) {
+                    SendKeyCode(pData->charData[i]);
+                }
+            }
+            if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) {
+                SendKeyCode(getPressedKeyData());
+            }
+            if (pData->code == vRestoreAndStartNewSession) {
+                startNewSession();
+            }
+        }
+        
+        if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && !isPressedKeyPrintable()) {
+            if (IS_DOUBLE_CODE(vCodeTable)) //same as the break key above
+                _syncKey.clear();
+            return true;
+        }
+        return false;
+    }
+    
+    //"turn off Vietnamese when in other language" is on and the system types another language
+    bool IsOffForSystemLanguage() {
+        if (!vOtherLanguage)
+            return false;
+        TISInputSourceRef isource = TISCopyCurrentKeyboardInputSource();
+        if (isource == NULL)
+            return false;
+        CFArrayRef languages = (CFArrayRef) TISGetInputSourceProperty(isource, kTISPropertyInputSourceLanguages);
+        
+        bool isOtherLanguage = false;
+        if (languages != NULL && CFArrayGetCount(languages) > 0) {
+            //owned by isource, must not be released here
+            NSString *currentLanguage = (__bridge NSString *)CFArrayGetValueAtIndex(languages, 0);
+            isOtherLanguage = ![currentLanguage isLike:@"en"];
+        }
+        CFRelease(isource);
+        return isOtherLanguage;
+    }
+    
+    //1 with Shift, 2 with Caps Lock
+    Uint8 getCapsStatus() {
+        return _flag & kCGEventFlagMaskShift ? 1 : (_flag & kCGEventFlagMaskAlphaShift ? 2 : 0);
+    }
+    
+    //not saved for the app in front: "smart switch key" remembers what the user chose
+    void FollowLanguageSwitch() {
+        if (pData->languageSwitch == vKeepLanguage)
+            return;
+        if (vLanguage != (pData->languageSwitch == vSwitchToVietnamese))
+            [appDelegate onImputMethodChanged:NO];
+    }
+    
+    //English mode with the automatic language switch. Returns true when the event has to go on to the app
+    bool HandleEnglishEvent(CGEventType type) {
+        if (type == kCGEventKeyUp)
+            return true;
+        if (type != kCGEventKeyDown) {
+            RequestNewSession();
+            return true;
+        }
+        
+        //a key of another system language types no Latin word, so it ends the word like a shortcut does
+        const bool isOtherControlKey = OTHER_CONTROL_KEY;
+        vEnglishKey(_keycode, getCapsStatus(), isOtherControlKey || IsOffForSystemLanguage());
+        FollowLanguageSwitch();
+        if (pData->code == vDoNothing)
+            return true;
+        if (IS_DOUBLE_CODE(vCodeTable)) //nothing counts the characters typed in English mode
+            _syncKey.assign(pData->backspaceCount, 1);
+        return SendEngineAnswer();
+    }
+
     // TODO: Research API to convert character into CGKeyCode more elegantly!
     int ConvertKeyStringToKeyCode(NSString *keyString, CGKeyCode fallback) {
         // Infomation about capitalization (shift/caps) is already included
@@ -858,6 +973,8 @@ extern "C" {
                     return NULL;
                 }
             }
+            if (vAutoSwitchLanguage && !IsFrontAppAlwaysEnglish())
+                return HandleEnglishEvent(type) ? event : NULL;
             return event;
         }
         
@@ -867,25 +984,8 @@ extern "C" {
             return event;
         }
 
-        //if "turn off Vietnamese when in other language" mode on
-        if(vOtherLanguage){
-            TISInputSourceRef isource = TISCopyCurrentKeyboardInputSource();
-            if ( isource != NULL )
-            {
-                CFArrayRef languages = (CFArrayRef) TISGetInputSourceProperty(isource, kTISPropertyInputSourceLanguages);
-                
-                bool isOtherLanguage = false;
-                if (languages != NULL && CFArrayGetCount(languages) > 0) {
-                    //owned by isource, must not be released here
-                    NSString *currentLanguage = (__bridge NSString *)CFArrayGetValueAtIndex(languages, 0);
-                    isOtherLanguage = ![currentLanguage isLike:@"en"];
-                }
-                CFRelease(isource);
-                if (isOtherLanguage) {
-                    return event;
-                }
-            }
-        }
+        if (IsOffForSystemLanguage())
+            return event;
         
         //handle keyboard
         if (type == kCGEventKeyDown) {
@@ -893,8 +993,9 @@ extern "C" {
             vKeyHandleEvent(vKeyEvent::Keyboard,
                             vKeyEventState::KeyDown,
                             _keycode,
-                            _flag & kCGEventFlagMaskShift ? 1 : (_flag & kCGEventFlagMaskAlphaShift ? 2 : 0),
+                            getCapsStatus(),
                             OTHER_CONTROL_KEY);
+            FollowLanguageSwitch();
             if (pData->code == vDoNothing) { //do nothing
                 if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
                     if (pData->extCode == 1) { //break key
@@ -916,59 +1017,8 @@ extern "C" {
                 return event;
             } else if (pData->code == vWillProcess || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //handle result signal
                 
-                const BOOL isInSpotlight = isSpotlightVisible();
-                
-                //fix autocomplete
-                if (shouldUseRecommendWorkaround(FRONT_APP, isInSpotlight) && pData->extCode != 4) {
-                    if (vFixChromiumBrowser && [_unicodeCompoundApp containsObject:FRONT_APP]) {
-                        if (pData->backspaceCount > 0) {
-                            SendShiftAndLeftArrow();
-                            if (pData->backspaceCount == 1)
-                                pData->backspaceCount--;
-                        }
-                    } else {
-                        SendEmptyCharacter();
-                        pData->backspaceCount++;
-                    
-                    }
-                }
-
-                if (shouldUseSelectionReplacement(FRONT_APP, isInSpotlight) && pData->backspaceCount > 0) {
-                    for (_i = 0; _i < pData->backspaceCount; _i++) {
-                        SendShiftAndLeftArrow();
-                    }
-                    pData->backspaceCount = 0;
-                }
-                
-                //send backspace
-                if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
-                    for (_i = 0; _i < pData->backspaceCount; _i++) {
-                        SendBackspace();
-                    }
-                }
-                
-                //send new character
-                if (!shouldSendKeyStepByStep()) {
-                    SendNewCharString();
-                } else {
-                    if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
-                        for (int i = pData->newCharCount - 1; i >= 0; i--) {
-                            SendKeyCode(pData->charData[i]);
-                        }
-                    }
-                    if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && isPressedKeyPrintable()) {
-                        SendKeyCode(getPressedKeyData());
-                    }
-                    if (pData->code == vRestoreAndStartNewSession) {
-                        startNewSession();
-                    }
-                }
-                
-                if ((pData->code == vRestore || pData->code == vRestoreAndStartNewSession) && !isPressedKeyPrintable()) {
-                    if (IS_DOUBLE_CODE(vCodeTable)) //same as the break key above
-                        _syncKey.clear();
+                if (SendEngineAnswer())
                     return event; //arrives after everything posted here
-                }
             } else if (pData->code == vReplaceMaro) { //MACRO
                 handleMacro();
             }

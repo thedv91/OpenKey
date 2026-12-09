@@ -53,6 +53,8 @@ pub static vQuickEndConsonant: AtomicI32 = AtomicI32::new(0);
 pub static vRestoreOnEsc: AtomicI32 = AtomicI32::new(0);
 #[unsafe(no_mangle)]
 pub static vRestoreEnglishWord: AtomicI32 = AtomicI32::new(0);
+#[unsafe(no_mangle)]
+pub static vAutoSwitchLanguage: AtomicI32 = AtomicI32::new(0);
 
 #[unsafe(no_mangle)]
 pub static convertToolToAllCaps: AtomicBool = AtomicBool::new(false);
@@ -96,6 +98,7 @@ fn options() -> Options {
         quick_end_consonant: read(&vQuickEndConsonant),
         restore_on_esc: read(&vRestoreOnEsc),
         restore_english_word: read(&vRestoreEnglishWord),
+        auto_switch_language: read(&vAutoSwitchLanguage),
     }
 }
 
@@ -124,6 +127,7 @@ pub struct vKeyHookState {
     /// The text of a macro, valid until the next call of the engine.
     pub macroData: *const u32,
     pub macroDataCount: usize,
+    pub languageSwitch: u8,
 }
 
 struct Boundary {
@@ -195,6 +199,7 @@ static SHARED: Shared = Shared {
         charData: [0; MAX_BUFF],
         macroData: std::ptr::null(),
         macroDataCount: 0,
+        languageSwitch: 0,
     }),
 };
 
@@ -247,6 +252,7 @@ fn with_boundary<R>(call: impl FnOnce(&mut Boundary) -> R) -> Option<R> {
     hook.charData = engine.hook.char_data;
     hook.macroData = engine.hook.macro_data.as_ptr();
     hook.macroDataCount = engine.hook.macro_data.len();
+    hook.languageSwitch = engine.hook.language_switch;
     result
 }
 
@@ -322,6 +328,17 @@ pub extern "C" fn vEnglishMode(state: u32, data: u16, isCaps: bool, otherControl
         return;
     };
     with_boundary(|boundary| boundary.engine.english_mode(state, data, isCaps, otherControlKey));
+}
+
+/// A key typed while the language is English, for `vAutoSwitchLanguage`. Call it after `vEnglishMode`.
+#[unsafe(no_mangle)]
+pub extern "C" fn vEnglishKey(data: u16, capsStatus: u8, otherControlKey: bool) {
+    with_boundary(|boundary| boundary.engine.handle_english_key(data, capsStatus, otherControlKey));
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vLanguageChosenByUser() {
+    with_boundary(|boundary| boundary.engine.language_chosen_by_user());
 }
 
 #[unsafe(no_mangle)]
